@@ -5,9 +5,12 @@ description: 点一下 Gemini 首页香蕉就爆出满屏堆叠还不卡？实�
 date: 2026-12-09T16:57
 authors: [znakoa]
 tags: [前端, AI, 设计]
+image: ./cover.jpg
 ---
 
 最近打开 Google Gemini 主页（`gemini.google.com/app`），收起左侧边栏，会看到一个叫 **「Nano Banana 3 来了」** 的零态拼贴页。点一下左侧的香蕉贴纸，就会爆出一堆带重力和旋转的香蕉落到底部碰撞堆叠，连点几十个依然丝滑不卡顿——实测扒开 DOM 才发现，整个页面里 `<canvas>` 的数量竟然是 `0`。
+
+![Gemini 爆香蕉纯 DOM 物理堆叠架构封面](./cover.jpg)
 
 {/* truncate */}
 
