@@ -75,6 +75,7 @@
         <updated>2026-12-09T16:57:00.000Z</updated>
         <summary type="html"><![CDATA[点一下 Gemini 首页香蕉就爆出满屏堆叠还不卡？实测扒开源码发现页面 0 个 Canvas！拆解 Google 前端「纯 DOM + 2D 物理模拟」的完整架构、6 款素材彩蛋、4 个硬核性能优化及复刻思路。]]></summary>
         <content type="html"><![CDATA[<p>最近打开 Google Gemini 主页（<code>gemini.google.com/app</code>），收起左侧边栏，会看到一个叫 <strong>「Nano Banana 3 来了」</strong> 的零态拼贴页。点一下左侧的香蕉贴纸，就会爆出一堆带重力和旋转的香蕉落到底部碰撞堆叠，连点几十个依然丝滑不卡顿——实测扒开 DOM 才发现，整个页面里 <code>&lt;canvas&gt;</code> 的数量竟然是 <code>0</code>。</p>
+<p><img decoding="async" loading="lazy" alt="Gemini 爆香蕉纯 DOM 物理堆叠架构封面" src="https://blog.nakoa.cc/assets/images/cover-419702549fcac2f195dea05cdb8d7561.jpg" width="1344" height="572" class="img_VlLj"></p>
 <!-- -->
 <p>看到这种物理喷射 + 刚体堆叠效果，大多数前端第一反应都会猜：“这肯定是 <code>&lt;canvas&gt;</code> + Matter.js，或者 WebGL 粒子系统做的吧？”</p>
 <p>实际打开页面把 DOM 扒了一遍后，结果很反常识：<strong>整个页面没有 <code>&lt;canvas&gt;</code>、没有 WebGL、没有 SVG，甚至没有 Lottie。</strong></p>
