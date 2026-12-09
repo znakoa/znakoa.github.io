@@ -1,7 +1,7 @@
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import type {ClientModule} from '@docusaurus/types';
 
-type HueKey = 'js' | 'vue' | 'react' | 'node' | 'mini' | 'eng' | 'algo' | 'note';
+type HueKey = 'brand' | 'js' | 'vue' | 'react' | 'node' | 'mini' | 'eng' | 'algo' | 'note';
 
 const SHELF_ROUTES: Array<[RegExp, HueKey]> = [
   [/basics-javascript/i, 'js'],
@@ -20,7 +20,6 @@ const SHELF_ROUTES: Array<[RegExp, HueKey]> = [
   [/handbooks\/http-network/, 'node'],
   [/handbooks\/design-patterns/, 'algo'],
   [/handbooks\/(sdk-webpack|ai-engineering|chunked-upload)/, 'eng'],
-  [/^\/blog/, 'note'],
 ];
 
 function applyShelfHue(pathname: string): void {
@@ -28,7 +27,7 @@ function applyShelfHue(pathname: string): void {
 
   const root = document.documentElement;
   const hit = SHELF_ROUTES.find(([pattern]) => pattern.test(pathname));
-  const key: HueKey = hit ? hit[1] : 'js';
+  const key: HueKey = hit ? hit[1] : 'brand';
 
   root.style.setProperty('--sc-shelf-l', `var(--hue-${key}-l)`);
   root.style.setProperty('--sc-shelf-d', `var(--hue-${key}-d)`);

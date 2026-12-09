@@ -1,58 +1,75 @@
 /**
- * 索书号主题 · Domain-coded / Shelf-coded
+ * 苏木 · 暖纸墨绿 + 索书号色位主题
  * ------------------------------------------------------------------
- * 设计意图
- *   站点是一份多主题的中文技术笔记库。颜色不承担装饰职责，而承担导航职责：
- *   每个主题（JS / Vue / React / Node / 小程序 / 工程化 / 手写题 / 随记）
- *   分配一个低饱和色位（shelf hue），这一个色位贯穿侧栏标记、面包屑「索书号」、
- *   标题栏、代码左轨、表头、折叠答案抽屉、页内索引与分页高亮。
+ * 全站共享一套暖纸（#f8f8f3 / #171c19）与植物墨绿（#2e5c46 / #a9cda2）
+ * 基础令牌，确保导航、首页、文章、关于页与文档区色温与排版节奏一致。
  *
- * 色位由 src/clientModules/shelfHue.ts 按路由写入 --sc-shelf-l / --sc-shelf-d；
- * 侧栏项与分类由 front-matter 的 sidebar_class_name（.shelf-xx）静态着色，
- * 因此无 JS 时主题依然成立，JS 只增强正文区的色位。
- *
- * 字体
- *   不引用 Google Fonts（大陆访问不通且阻塞首屏）。改用系统 CJK 字体栈。
- *   若要自托管，把 woff2 放进 static/fonts/ 并在下面 @font-face 后替换栈首项。
+ * 文档区保留「索书号色位」功能色：每个技术主题在 /docs/* 子路由下由
+ * src/clientModules/shelfHue.ts 切换 --sc-shelf-l / --sc-shelf-d，
+ * 首页、博客、关于页与搜索页默认使用品牌植物绿（--hue-brand-*）。
  */
 
+@font-face {
+  font-family: "Sumu Serif";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/noto-serif-sc-home.ttf') format('truetype');
+}
+
 /* ==================================================================
-   1 · 令牌
+   1 · 全站令牌
    ================================================================== */
 :root {
-  /* --- 中性面（亮色） --- */
-  --sc-paper: #fbfbfa;
-  --sc-surface: #ffffff;
-  --sc-surface-2: #f4f4f2;
-  --sc-surface-3: #ededea;
-  --sc-ink: #1a1c1f;
-  --sc-ink-2: #5a6067;
-  --sc-ink-3: #626c75;
-  --sc-rule: #e6e6e3;
-  --sc-rule-strong: #cfd0cc;
+  /* --- 暖纸中性面（亮色） --- */
+  --sc-paper: #f8f8f3;
+  --sc-surface: #f8f8f3;
+  --sc-surface-card: #fcfcf8;
+  --sc-surface-2: #edf2e8;
+  --sc-surface-3: #e2eadc;
+  --sc-ink: #21342c;
+  --sc-ink-2: #4b5c53;
+  --sc-ink-3: #5b6b62;
+  --sc-rule: #d8dfd4;
+  --sc-rule-strong: #bfc9ba;
+
+  /* --- 品牌主色 --- */
+  --sc-accent: #2e5c46;
+  --sc-accent-hover: #214534;
 
   /* --- 代码 --- */
-  --sc-code-bg: #f5f6f4;
-  --sc-code-ink: #1c2128;
-  --sc-code-inline: #eff1ef;
+  --sc-code-bg: #f1f4ec;
+  --sc-code-ink: #1f2e27;
+  --sc-code-inline: #eaeFE5;
 
-  /* --- 功能色 --- */
-  --sc-warn: #b45309;
-  --sc-danger: #b3261e;
-  --sc-ok: #2f7f76;
+  /* --- 语义功能色 --- */
+  --sc-warn: #9f4f0e;
+  --sc-danger: #a62b24;
+  --sc-ok: #2e5c46;
 
-  /* --- 主题色位：默认值（shelfHue.ts 会按路由覆盖 -l / -d） --- */
-  --sc-shelf: var(--sc-shelf-l, #3b5ba5);
+  /* --- 品牌色位 + 文档索书号色位表 --- */
+  --hue-brand-l: #2e5c46; --hue-brand-d: #a9cda2;
+  --hue-js-l: #3b5ba5;    --hue-js-d: #8fa8e0;
+  --hue-vue-l: #2f7f76;   --hue-vue-d: #79c3b7;
+  --hue-react-l: #6b5493; --hue-react-d: #b49cd6;
+  --hue-node-l: #5e6f34;  --hue-node-d: #a9c177;
+  --hue-mini-l: #9e5934;  --hue-mini-d: #db9569;
+  --hue-eng-l: #455666;   --hue-eng-d: #93a7bb;
+  --hue-algo-l: #8e3b4a;  --hue-algo-d: #d48695;
+  --hue-note-l: #4f6678;  --hue-note-d: #93a9bc;
 
-  /* --- 色位表（供 sidebar_class_name 使用） --- */
-  --hue-js-l: #3b5ba5;   --hue-js-d: #8fa8e0;
-  --hue-vue-l: #2f7f76;  --hue-vue-d: #79c3b7;
-  --hue-react-l: #6b5493;--hue-react-d: #b49cd6;
-  --hue-node-l: #6e7b3e; --hue-node-d: #a9c177;
-  --hue-mini-l: #a6603a; --hue-mini-d: #db9569;
-  --hue-eng-l: #4a5a6a;  --hue-eng-d: #93a7bb;
-  --hue-algo-l: #8e3b4a; --hue-algo-d: #d48695;
-  --hue-note-l: #5d7285; --hue-note-d: #93a9bc;
+  /* 默认使用品牌植物绿（docs 子路由由 shelfHue.ts 切换） */
+  --sc-shelf: var(--sc-shelf-l, var(--hue-brand-l));
+
+  /* --- 严格 3 档正文排版标尺 --- */
+  --sc-font-serif: "Sumu Serif", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --sc-text-heading: 1.375rem; /* 22px */
+  --sc-text-body: 1rem;        /* 16px */
+  --sc-text-sm: 0.875rem;      /* 14px */
+
+  /* --- 动效曲线 --- */
+  --sc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sc-dur: 180ms;
 
   /* --- 与 Docusaurus 变量对接 --- */
   --ifm-color-primary: var(--sc-shelf);
@@ -64,10 +81,10 @@
   --ifm-color-primary-lightest: var(--sc-shelf);
 
   --ifm-background-color: var(--sc-paper);
-  --ifm-background-surface-color: var(--sc-surface);
+  --ifm-background-surface-color: var(--sc-surface-card);
   --ifm-color-content: var(--sc-ink);
   --ifm-color-content-secondary: var(--sc-ink-2);
-  --ifm-color-emphasis-0: var(--sc-surface);
+  --ifm-color-emphasis-0: var(--sc-surface-card);
   --ifm-color-emphasis-100: var(--sc-surface-2);
   --ifm-color-emphasis-200: var(--sc-rule);
   --ifm-color-emphasis-300: var(--sc-rule-strong);
@@ -77,7 +94,7 @@
   --ifm-color-emphasis-700: var(--sc-ink-2);
   --ifm-color-emphasis-800: var(--sc-ink);
   --ifm-color-emphasis-900: var(--sc-ink);
-  --ifm-hover-overlay: rgba(26, 28, 31, 0.04);
+  --ifm-hover-overlay: rgba(33, 52, 44, 0.045);
 
   --ifm-link-color: var(--sc-shelf);
   --ifm-link-hover-color: var(--sc-ink);
@@ -91,22 +108,22 @@
   --ifm-font-size-base: 16px;
   --ifm-line-height-base: 1.85;
   --ifm-heading-font-weight: 600;
-  --ifm-heading-line-height: 1.35;
+  --ifm-heading-line-height: 1.4;
 
   --ifm-code-font-size: 88%;
   --ifm-code-background: var(--sc-code-inline);
   --ifm-code-color: var(--sc-code-ink);
   --ifm-code-padding-vertical: 0.12em;
   --ifm-code-padding-horizontal: 0.34em;
-  --ifm-code-border-radius: 3px;
+  --ifm-code-border-radius: 4px;
   --ifm-pre-background: var(--sc-code-bg);
   --ifm-pre-color: var(--sc-code-ink);
   --prism-background-color: var(--sc-code-bg);
 
   --ifm-global-radius: 6px;
-  --ifm-global-shadow-lw: 0 1px 2px rgba(20, 22, 26, 0.05);
-  --ifm-global-shadow-md: 0 4px 14px rgba(20, 22, 26, 0.08);
-  --ifm-global-shadow-tl: 0 14px 40px rgba(20, 22, 26, 0.12);
+  --ifm-global-shadow-lw: 0 1px 2px rgba(25, 36, 30, 0.05);
+  --ifm-global-shadow-md: 0 4px 14px rgba(25, 36, 30, 0.08);
+  --ifm-global-shadow-tl: 0 14px 40px rgba(25, 36, 30, 0.12);
   --ifm-toc-border-color: var(--sc-rule);
   --ifm-table-border-color: var(--sc-rule);
   --ifm-table-stripe-background: var(--sc-surface-2);
@@ -121,57 +138,60 @@
   --ifm-navbar-link-color: var(--sc-ink-2);
   --ifm-navbar-link-hover-color: var(--sc-ink);
   --ifm-navbar-padding-vertical: 0.55rem;
-  --ifm-navbar-height: 3.65rem;
+  --ifm-navbar-height: 3.75rem;
 
   --ifm-menu-color: var(--sc-ink-2);
   --ifm-menu-color-active: var(--sc-ink);
   --ifm-menu-color-background-active: transparent;
   --ifm-menu-color-background-hover: var(--sc-surface-2);
 
-  --ifm-footer-background-color: var(--sc-surface);
+  --ifm-footer-background-color: var(--sc-paper);
   --ifm-footer-color: var(--sc-ink-2);
   --ifm-footer-link-color: var(--sc-ink-2);
   --ifm-footer-title-color: var(--sc-ink);
-  --ifm-footer-padding-vertical: 2.4rem;
+  --ifm-footer-padding-vertical: 2.25rem;
 
   --ifm-breadcrumb-color-active: var(--sc-ink);
   --ifm-breadcrumb-item-background-active: transparent;
   --ifm-pagination-nav-border-radius: 6px;
 
-  /* 本站自定义节奏 */
   --sc-measure: 42rem;
   --sc-bar: 3px;
 }
 
 [data-theme="dark"] {
-  --sc-paper: #14161a;
-  --sc-surface: #1a1d21;
-  --sc-surface-2: #202429;
-  --sc-surface-3: #262b31;
-  --sc-ink: #e6e8ea;
-  --sc-ink-2: #a7adb5;
-  --sc-ink-3: #8b929a;
-  --sc-rule: #2a2f35;
-  --sc-rule-strong: #3a414a;
+  --sc-paper: #171c19;
+  --sc-surface: #171c19;
+  --sc-surface-card: #1d2420;
+  --sc-surface-2: #212c26;
+  --sc-surface-3: #2a3830;
+  --sc-ink: #e6ece3;
+  --sc-ink-2: #b3c1b6;
+  --sc-ink-3: #95a599;
+  --sc-rule: #2e3b33;
+  --sc-rule-strong: #415247;
 
-  --sc-code-bg: #101215;
-  --sc-code-ink: #d9dbde;
-  --sc-code-inline: #262b31;
+  --sc-accent: #a9cda2;
+  --sc-accent-hover: #c3dfbd;
+
+  --sc-code-bg: #121714;
+  --sc-code-ink: #dce4da;
+  --sc-code-inline: #243029;
 
   --sc-warn: #e0a35c;
   --sc-danger: #e88c85;
-  --sc-ok: #79c3b7;
+  --sc-ok: #a9cda2;
 
-  --sc-shelf: var(--sc-shelf-d, #8fa8e0);
+  --sc-shelf: var(--sc-shelf-d, var(--hue-brand-d));
 
-  --ifm-hover-overlay: rgba(230, 232, 234, 0.06);
+  --ifm-hover-overlay: rgba(230, 236, 227, 0.06);
   --docusaurus-highlighted-code-line-bg: color-mix(in srgb, var(--sc-shelf) 16%, transparent);
   --ifm-global-shadow-lw: 0 1px 2px rgba(0, 0, 0, 0.4);
   --ifm-global-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
   --ifm-global-shadow-tl: 0 14px 40px rgba(0, 0, 0, 0.55);
 }
 
-/* 侧栏 / 分类色位：front-matter sidebar_class_name 与 _category_.json className */
+/* 侧栏 / 分类色位 */
 .shelf-js    { --sc-shelf-l: var(--hue-js-l);    --sc-shelf-d: var(--hue-js-d); }
 .shelf-vue   { --sc-shelf-l: var(--hue-vue-l);   --sc-shelf-d: var(--hue-vue-d); }
 .shelf-react { --sc-shelf-l: var(--hue-react-l); --sc-shelf-d: var(--hue-react-d); }
@@ -186,15 +206,17 @@
    ================================================================== */
 html {
   background: var(--sc-paper);
+  scrollbar-gutter: stable;
 }
 
 body {
+  background: var(--sc-paper);
   font-family: var(--ifm-font-family-base);
   color: var(--sc-ink);
   -webkit-font-smoothing: antialiased;
+  text-underline-offset: 4px;
 }
 
-/* 中文正文：行长与字距比拉丁文更需要约束 */
 .theme-doc-markdown p,
 .theme-doc-markdown li,
 .blog-post-page p,
@@ -205,17 +227,17 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--ifm-heading-font-family);
   color: var(--sc-ink);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
 }
 
 ::selection {
   background: var(--sc-shelf);
-  color: #fff;
+  color: var(--sc-paper);
 }
 
 :focus-visible {
   outline: 2px solid var(--sc-shelf);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: 3px;
 }
 
@@ -228,7 +250,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--sc-ink-3); }
 
-/* Logo 保持横向字标比例，GitHub 图标跟随文字色。 */
+/* Logo 保持横向字标比例，GitHub 图标跟随文字色 */
 .navbar__logo {
   display: flex;
   height: 31px;
@@ -247,18 +269,19 @@ h1, h2, h3, h4, h5, h6 {
 .github-icon svg path { fill: currentColor; }
 
 /* ==================================================================
-   3 · 导航
+   3 · 导航（与暖纸画布无缝融合，滚动时依靠实体纸面与底线干净分隔）
    ================================================================== */
 .navbar {
-  background: var(--sc-surface);
+  background: var(--sc-paper);
   border-bottom: 1px solid var(--sc-rule);
   box-shadow: none;
   padding: 0 var(--ifm-navbar-padding-horizontal);
 }
 
-.navbar__inner { align-items: center; }
+.navbar__inner {
+  align-items: center;
+}
 
-/* 品牌字标 */
 .navbar__brand {
   margin-right: 1.6rem;
   gap: 0;
@@ -270,6 +293,10 @@ h1, h2, h3, h4, h5, h6 {
     display: inline-flex;
     align-items: center;
   }
+  .navbar__search-input,
+  [class*="searchBar"] input {
+    width: 248px !important;
+  }
 }
 
 @media (max-width: 996px) {
@@ -279,18 +306,18 @@ h1, h2, h3, h4, h5, h6 {
   .navbar__items--right { flex: 0 0 auto; }
   .navbar__search-input,
   [class*="searchBar"] input { min-height: 44px; }
-  .navbar__search-input:not(:focus) { min-width: 44px; }
+  .navbar__search-input:not(:focus) { min-width: 44px; width: 44px; }
   .navbar [class*="searchHintContainer"] { display: none; }
-  .navbar__search-input:not(:focus) { width: 44px; }
 }
 
 .navbar__link {
-  font-size: 13.5px;
+  font-size: var(--sc-text-sm);
   font-weight: 500;
   color: var(--sc-ink-2);
   padding: 0.35rem 0.7rem;
   border-radius: 4px;
   position: relative;
+  transition: color var(--sc-dur) var(--sc-ease);
 }
 
 .navbar__link:hover,
@@ -315,52 +342,87 @@ h1, h2, h3, h4, h5, h6 {
 [class*="searchBar"] input {
   background: var(--sc-surface-2);
   border: 1px solid var(--sc-rule);
-  border-radius: 5px;
+  border-radius: 6px;
   color: var(--sc-ink);
-  font-size: 13px;
-  height: 34px;
+  font-size: 13.5px;
+  height: 36px;
+  transition: border-color var(--sc-dur) var(--sc-ease), background-color var(--sc-dur) var(--sc-ease);
 }
 
 .navbar__search-input::placeholder { color: var(--sc-ink-3); }
-
-.navbar [class*="searchHint"] { color: var(--sc-ink-2); }
+.navbar [class*="searchHintContainer"] {
+  background: transparent !important;
+  border: none !important;
+}
+.navbar kbd[class*="searchHint"] {
+  color: var(--sc-ink-3);
+  border-color: var(--sc-rule-strong);
+  background: var(--sc-paper);
+  box-shadow: none;
+}
 
 .navbar__search-input:focus {
+  background: var(--sc-surface-card);
   border-color: var(--sc-shelf);
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc-shelf) 18%, transparent);
 }
 
-.github-icon { height: 30px; color: var(--sc-ink-2); }
+/* 本地搜索下拉层与暖纸画布保持一致 */
+[class*="dropdownMenu"] {
+  background: var(--sc-surface-card) !important;
+  border: 1px solid var(--sc-rule) !important;
+  box-shadow: var(--ifm-global-shadow-md) !important;
+}
+
+[class*="suggestion"] {
+  background: transparent !important;
+  color: var(--sc-ink) !important;
+  border-bottom-color: var(--sc-rule) !important;
+}
+
+[class*="suggestion"][class*="cursor"] {
+  background: var(--sc-surface-2) !important;
+}
+
+[class*="hitPath"] {
+  color: var(--sc-ink-3) !important;
+}
+
+.github-icon {
+  height: 32px;
+  color: var(--sc-ink-2);
+  transition: color var(--sc-dur) var(--sc-ease);
+}
 .github-icon:hover { color: var(--sc-ink); }
 .navbar__link.github-icon::after { display: none; }
 
 /* 移动端抽屉 */
 .navbar-sidebar {
-  background: var(--sc-surface);
+  background: var(--sc-paper);
 }
 .navbar-sidebar__brand { box-shadow: none; border-bottom: 1px solid var(--sc-rule); }
 .navbar-sidebar__item { padding: 0.4rem 0.6rem; }
 
 /* ==================================================================
-   4 · 侧栏
+   4 · 文档侧栏
    ================================================================== */
 .theme-doc-sidebar-container {
   background: var(--sc-paper);
   border-right: 1px solid var(--sc-rule);
 }
 
-.menu { font-size: 13.5px; padding: 0.9rem 0.6rem !important; }
-
+.menu { font-size: var(--sc-text-sm); padding: 0.9rem 0.6rem !important; }
 .menu__list .menu__list { margin-left: 0.55rem; }
 
 .menu__link {
   color: var(--sc-ink-2);
   border-radius: 5px;
-  padding: 0.4rem 0.55rem;
+  padding: 0.42rem 0.58rem;
   line-height: 1.5;
   display: flex;
   align-items: center;
+  transition: color var(--sc-dur) var(--sc-ease), background-color var(--sc-dur) var(--sc-ease);
 }
 
 .menu__link:hover { color: var(--sc-ink); background: var(--sc-surface-2); }
@@ -373,7 +435,7 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: inset 2px 0 0 var(--sc-shelf);
 }
 
-/* 侧栏色位方标 —— 让每个主题在导航里可被颜色识别 */
+/* 侧栏色位方标 */
 .menu__link[class*="shelf-"]::before {
   content: "";
   width: 7px;
@@ -385,11 +447,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .menu__list-item-collapsible .menu__link {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sc-ink-3);
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sc-ink);
   font-weight: 600;
 }
 
@@ -403,37 +465,103 @@ h1, h2, h3, h4, h5, h6 {
 
 .menu__caret:before,
 .menu__link--sublist-caret:after {
-  background: var(--ifm-menu-link-sublist-icon) 50% / 1.5rem 1.5rem;
+  background: var(--ifm-menu-link-sublist-icon) 50% / 1.4rem 1.4rem;
   filter: none;
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
-/* 目录页（generated-index）卡片 */
+/* 目录页（generated-index）卡片：接入暖纸色板、索书号左轨并取消单行截断 */
+[class*="generatedIndexPage"] header h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--sc-ink);
+  margin-bottom: 0.65rem;
+}
+
+[class*="generatedIndexPage"] header p {
+  font-size: var(--sc-text-body);
+  line-height: 1.8;
+  color: var(--sc-ink-2);
+}
+
+[class*="docCardListItem"] {
+  margin-bottom: 1.15rem !important;
+}
+
 .theme-doc-markdown .card,
-.generatedIndexPage_v {
-  border: 1px solid var(--sc-rule);
-  border-radius: 6px;
-  box-shadow: none;
+.theme-doc-card-container {
+  background: var(--sc-surface-card) !important;
+  border: 1px solid var(--sc-rule) !important;
+  border-left: 3px solid var(--sc-shelf) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 1.2rem 1.35rem !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: border-color var(--sc-dur) var(--sc-ease),
+    background-color var(--sc-dur) var(--sc-ease),
+    transform var(--sc-dur) var(--sc-ease) !important;
+}
+
+.theme-doc-card-container:hover {
+  border-color: var(--sc-shelf) !important;
+  background: var(--sc-surface-2) !important;
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
+
+.theme-doc-card-icon {
+  display: none !important;
+}
+
+.theme-doc-card-heading {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 1.0625rem !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: var(--sc-ink) !important;
+}
+
+.theme-doc-card-title {
+  display: block;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+}
+
+.theme-doc-card-description {
+  margin: 0 !important;
+  font-size: var(--sc-text-sm) !important;
+  line-height: 1.65 !important;
+  color: var(--sc-ink-2) !important;
+  white-space: normal !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* ==================================================================
-   5 · 面包屑 +「索书号」胶囊
+   5 · 面包屑
    ================================================================== */
 .theme-doc-breadcrumbs { margin-bottom: 1rem; }
 
 .breadcrumbs__item .breadcrumbs__link {
   background: transparent;
   color: var(--sc-ink-3);
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  padding: 0.25rem 0.45rem;
-  border-radius: 999px;
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-sm);
+  letter-spacing: 0;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
 }
 
 .breadcrumbs__item--active .breadcrumbs__link {
-  background: var(--sc-surface-2);
-  background: color-mix(in srgb, var(--sc-shelf) 9%, var(--sc-surface));
+  background: transparent;
   color: var(--sc-shelf);
   font-weight: 600;
 }
@@ -441,14 +569,13 @@ h1, h2, h3, h4, h5, h6 {
 .breadcrumbs__link:hover { color: var(--sc-ink); }
 
 /* ==================================================================
-   6 · 文档正文
+   6 · 文档与文章正文
    ================================================================== */
 .theme-doc-markdown {
   position: relative;
   max-width: var(--sc-measure);
 }
 
-/* 色位书脊：整篇文章左缘一条细色条 */
 @media (min-width: 997px) {
   .theme-doc-markdown::before {
     content: "";
@@ -465,15 +592,17 @@ h1, h2, h3, h4, h5, h6 {
 
 .markdown > h1:first-child,
 .theme-doc-markdown header h1 {
-  font-size: 2.05rem;
-  font-weight: 700;
-  margin-bottom: 0.7rem;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 0.75rem;
 }
 
-.markdown > h1:first-child::after {
+.theme-doc-markdown > h1:first-child::after,
+.theme-doc-markdown header h1::after {
   content: "";
   display: block;
-  width: 54px;
+  width: 48px;
   height: 3px;
   margin-top: 0.7rem;
   border-radius: 2px;
@@ -482,18 +611,17 @@ h1, h2, h3, h4, h5, h6 {
 
 .theme-doc-markdown header + * { margin-top: 0.4rem; }
 
-/* 问题标题（## N. xxx）—— 题库的主结构，用色位左标强调 */
 .markdown h2 {
-  font-size: 1.32rem;
-  font-weight: 650;
-  margin: 2.6rem 0 0.9rem;
+  font-size: var(--sc-text-heading);
+  font-weight: 600;
+  margin: 2.5rem 0 0.9rem;
   padding: 0.1rem 0 0.1rem 0.7rem;
   border-bottom: none;
   box-shadow: inset 3px 0 0 var(--sc-shelf);
 }
 
 .markdown h3 {
-  font-size: 1.08rem;
+  font-size: 1.125rem;
   font-weight: 600;
   margin: 1.8rem 0 0.7rem;
   padding-left: 0.6rem;
@@ -501,7 +629,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .markdown h4 {
-  font-size: 1rem;
+  font-size: var(--sc-text-body);
   font-weight: 600;
   margin: 1.4rem 0 0.6rem;
   color: var(--sc-ink-2);
@@ -511,6 +639,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--sc-shelf);
   text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--sc-shelf) 35%, transparent);
+  transition: color var(--sc-dur) var(--sc-ease), border-color var(--sc-dur) var(--sc-ease);
 }
 
 .markdown a:hover {
@@ -535,20 +664,19 @@ h1, h2, h3, h4, h5, h6 {
 
 .markdown img { border-radius: 6px; border: 1px solid var(--sc-rule); }
 
-/* 列表 */
 .markdown ul,
 .markdown ol { padding-left: 1.4rem; }
 .markdown li { margin: 0.3rem 0; }
 .markdown li::marker { color: var(--sc-ink-3); }
 
 /* ==================================================================
-   7 · 折叠答案抽屉（本站最具代表性的内容单元）
+   7 · 折叠答案抽屉
    ================================================================== */
 .markdown details:not(.alert) {
   border: 1px solid var(--sc-rule);
   border-left: 3px solid var(--sc-shelf);
   border-radius: 6px;
-  background: var(--sc-surface);
+  background: var(--sc-surface-card);
   margin: 0 0 1rem;
   overflow: hidden;
 }
@@ -557,16 +685,15 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.6rem 0.9rem;
+  padding: 0.65rem 0.9rem;
   cursor: pointer;
   list-style: none;
-  background: var(--sc-surface-2);
-  background: color-mix(in srgb, var(--sc-shelf) 6%, var(--sc-surface));
+  background: color-mix(in srgb, var(--sc-shelf) 7%, var(--sc-paper));
   color: var(--sc-shelf);
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 12px;
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-sm);
   font-weight: 600;
-  letter-spacing: 0.03em;
+  transition: background-color var(--sc-dur) var(--sc-ease);
 }
 
 .markdown details:not(.alert) > summary::-webkit-details-marker { display: none; }
@@ -586,7 +713,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .markdown details:not(.alert) > summary:hover {
-  background: color-mix(in srgb, var(--sc-shelf) 12%, var(--sc-surface));
+  background: color-mix(in srgb, var(--sc-shelf) 13%, var(--sc-paper));
 }
 
 .markdown details:not(.alert) > *:not(summary) {
@@ -613,24 +740,21 @@ h1, h2, h3, h4, h5, h6 {
 [class*="codeBlockTitle"] {
   background: var(--sc-surface-2);
   border-bottom: 1px solid var(--sc-rule);
-  color: var(--sc-ink-3);
+  color: var(--sc-ink-2);
   font-family: var(--ifm-font-family-monospace);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  padding: 0.4rem 0.9rem;
+  font-size: 13px;
+  padding: 0.45rem 0.9rem;
 }
 
 .theme-code-block pre,
 [class*="codeBlockContainer"] pre {
   background: transparent !important;
-  font-size: 12.8px;
+  font-size: 13.5px;
   line-height: 1.75;
 }
 
 .prism-code { background: transparent !important; }
-
 [class*="codeBlockLines"] { padding: 0.85rem 1rem; }
-
 [class*="codeLine"] { font-variant-ligatures: none; }
 
 .theme-code-block-highlighted-line,
@@ -642,13 +766,13 @@ h1, h2, h3, h4, h5, h6 {
   border-left: 2px solid var(--sc-shelf);
 }
 
-/* 复制按钮 */
 [class*="buttonGroup"] button,
 button[class*="copyButton"] {
   background: var(--sc-surface-2);
   border: 1px solid var(--sc-rule);
   border-radius: 4px;
-  color: var(--sc-ink-3);
+  color: var(--sc-ink-2);
+  transition: background-color var(--sc-dur) var(--sc-ease), color var(--sc-dur) var(--sc-ease);
 }
 
 [class*="buttonGroup"] button:hover,
@@ -657,11 +781,10 @@ button[class*="copyButton"]:hover {
   color: var(--sc-ink);
 }
 
-/* 行内代码 */
 .markdown code:not([class*="codeBlockLines"]) {
   background: var(--sc-code-inline);
   border: 1px solid var(--sc-rule);
-  border-radius: 3px;
+  border-radius: 4px;
   color: var(--sc-code-ink);
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.86em;
@@ -682,31 +805,30 @@ button[class*="copyButton"]:hover {
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
-  font-size: 13.5px;
+  font-size: var(--sc-text-sm);
   margin-bottom: 1.2rem;
 }
 
 .markdown table thead tr {
-  background: var(--sc-surface-2);
-  background: color-mix(in srgb, var(--sc-shelf) 7%, var(--sc-surface));
+  background: color-mix(in srgb, var(--sc-shelf) 7%, var(--sc-paper));
 }
 
 .markdown table th {
   border: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--sc-shelf) 30%, var(--sc-rule));
+  border-bottom: 1px solid color-mix(in srgb, var(--sc-shelf) 28%, var(--sc-rule));
   color: var(--sc-ink);
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 11.5px;
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-sm);
   font-weight: 600;
-  letter-spacing: 0.05em;
-  padding: 0.55rem 0.8rem;
+  letter-spacing: 0;
+  padding: 0.6rem 0.85rem;
   text-align: left;
 }
 
 .markdown table td {
   border: none;
   border-bottom: 1px solid var(--sc-rule);
-  padding: 0.5rem 0.8rem;
+  padding: 0.55rem 0.85rem;
   color: var(--sc-ink-2);
   vertical-align: top;
 }
@@ -722,20 +844,19 @@ button[class*="copyButton"]:hover {
   border: 1px solid var(--sc-rule);
   border-left: 3px solid var(--sc-shelf);
   border-radius: 6px;
-  background: var(--sc-surface-2);
-  background: color-mix(in srgb, var(--sc-shelf) 6%, var(--sc-surface));
+  background: color-mix(in srgb, var(--sc-shelf) 6%, var(--sc-paper));
   box-shadow: none;
-  font-size: 13.8px;
+  font-size: var(--sc-text-sm);
   margin-bottom: 1.3rem;
 }
 
 .theme-admonition [class*="admonitionHeading"] {
   color: var(--sc-shelf);
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 11px;
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   margin-bottom: 0.4rem;
 }
 
@@ -758,7 +879,7 @@ button[class*="copyButton"]:hover {
    11 · 页内索引 / 分页 / 页脚
    ================================================================== */
 .table-of-contents {
-  font-size: 12.5px;
+  font-size: 13.5px;
   border-left: 1px solid var(--sc-rule);
   padding-left: 0.9rem;
 }
@@ -766,10 +887,11 @@ button[class*="copyButton"]:hover {
 .table-of-contents__link {
   color: var(--sc-ink-3);
   display: block;
-  padding: 0.16rem 0;
+  padding: 0.18rem 0;
   border-left: 2px solid transparent;
   margin-left: -0.95rem;
   padding-left: 0.95rem;
+  transition: color var(--sc-dur) var(--sc-ease);
 }
 
 .table-of-contents__link:hover { color: var(--sc-ink); }
@@ -785,93 +907,218 @@ button[class*="copyButton"]:hover {
 .pagination-nav__link {
   border: 1px solid var(--sc-rule);
   border-radius: 6px;
-  background: var(--sc-surface);
-  padding: 0.85rem 1rem;
+  background: var(--sc-surface-card);
+  padding: 0.9rem 1.05rem;
+  transition: border-color var(--sc-dur) var(--sc-ease), background-color var(--sc-dur) var(--sc-ease);
 }
 
 .pagination-nav__link:hover {
   border-color: var(--sc-shelf);
-  box-shadow: inset 0 -2px 0 var(--sc-shelf);
+  background: var(--sc-surface-2);
 }
 
 .pagination-nav__sublabel {
   color: var(--sc-ink-3);
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--ifm-font-family-base);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
   margin-bottom: 0.25rem;
 }
 
-.pagination-nav__label { font-size: 14px; font-weight: 600; color: var(--sc-ink); }
+.pagination-nav__label { font-size: var(--sc-text-sm); font-weight: 600; color: var(--sc-ink); }
 
+/* 页脚与暖纸画布统一 */
 .footer {
-  background: var(--sc-surface);
+  background: var(--sc-paper);
   border-top: 1px solid var(--sc-rule);
   color: var(--sc-ink-2);
 }
 
-.footer__title {
-  color: var(--sc-ink);
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.footer .container {
+  max-width: 1180px;
 }
 
-.footer__link-item { color: var(--sc-ink-2); font-size: 13.5px; }
-.footer__link-item:hover { color: var(--sc-shelf); }
-.footer__copyright { color: var(--sc-ink-3); font-size: 12px; }
+.footer__title {
+  color: var(--sc-ink);
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 0.65rem;
+}
 
-/* 回到顶部等浮动控件由页面样式负责 */
+.footer__link-item {
+  color: var(--sc-ink-2);
+  font-size: var(--sc-text-sm);
+  transition: color var(--sc-dur) var(--sc-ease);
+}
+.footer__link-item:hover { color: var(--sc-shelf); text-decoration: underline; }
+.footer__copyright {
+  color: var(--sc-ink-3);
+  font-size: 13px;
+  margin-top: 1.5rem;
+}
 
 /* ==================================================================
-   12 · 博客
+   12 · 博客列表、正文与归档（与首页一致的舒朗书卷节奏）
    ================================================================== */
+.blog-wrapper .container {
+  max-width: 1380px;
+}
+
+@media (min-width: 997px) {
+  .blog-wrapper .row {
+    flex-wrap: nowrap;
+  }
+
+  .blog-wrapper aside.col.col--3 {
+    flex: 0 0 260px;
+    max-width: 260px;
+  }
+
+  .blog-wrapper main.col.col--7,
+  .blog-wrapper main.col.col--9 {
+    flex: 1 1 0;
+    max-width: none;
+    min-width: 0;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .blog-wrapper div.col.col--2 {
+    flex: 0 0 268px;
+    max-width: 268px;
+  }
+}
+
+.table-of-contents code {
+  font-size: 0.86em;
+  padding: 0.06em 0.28em;
+  border-radius: 3px;
+  background: var(--sc-code-inline);
+  overflow-wrap: anywhere;
+}
+
 .blog-list-page article,
 .blog-post-page article {
   border-bottom: 1px solid var(--sc-rule);
-  padding-bottom: 1.8rem;
-  margin-bottom: 1.8rem;
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
 }
 
 .blog-list-page article:last-child { border-bottom: none; }
 
-.blog-list-page article h2 a,
-.blog-post-page h1 {
+.blog-list-page article header h2,
+.blog-post-page article header h1 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
   color: var(--sc-ink);
 }
 
-.blog-list-page article h2 a:hover { color: var(--sc-shelf); }
+.blog-list-page article header h2 a {
+  color: var(--sc-ink);
+  transition: color var(--sc-dur) var(--sc-ease);
+}
 
-/* 标签与作者：用 href 定位，避开 CSS Module 哈希类名 */
+.blog-list-page article header h2 a:hover {
+  color: var(--sc-shelf);
+  text-decoration: none;
+}
+
+.blog-list-page time,
+.blog-post-page time {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--sc-text-sm);
+  color: var(--sc-ink-3);
+}
+
+.blog-post-page .markdown h2 {
+  box-shadow: none;
+  padding-left: 0;
+  margin-top: 2.2rem;
+}
+
+.blog-post-page .markdown h3 {
+  box-shadow: none;
+  padding-left: 0;
+}
+
+/* 标签链接：去除胶囊边框，改用安静的排版式 #标签 链接 */
 .blog-list-page a[href*="/blog/tags/"],
 .blog-post-page a[href*="/blog/tags/"] {
   display: inline-block;
-  padding: 0.12rem 0.55rem;
-  margin: 0 0.35rem 0.35rem 0;
-  border: 1px solid var(--sc-rule);
-  border-radius: 999px;
-  background: var(--sc-surface-2);
-  background: color-mix(in srgb, var(--sc-shelf) 8%, var(--sc-surface));
-  color: var(--sc-shelf);
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 11px;
-  font-weight: 600;
+  padding: 0.1rem 0;
+  margin: 0 0.9rem 0.25rem 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sc-ink-2);
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-sm);
+  font-weight: 500;
   text-decoration: none;
+  transition: color var(--sc-dur) var(--sc-ease);
+}
+
+.blog-list-page a[href*="/blog/tags/"]::before,
+.blog-post-page a[href*="/blog/tags/"]::before {
+  content: "#";
+  margin-right: 2px;
+  color: var(--sc-ink-3);
 }
 
 .blog-list-page a[href*="/blog/tags/"]:hover,
 .blog-post-page a[href*="/blog/tags/"]:hover {
-  border-color: var(--sc-shelf);
-  color: var(--sc-ink);
+  color: var(--sc-shelf);
+  text-decoration: underline;
 }
 
 .avatar__photo { border: 1px solid var(--sc-rule); }
-.avatar__name { font-size: 13.5px; }
-.avatar__intro { color: var(--sc-ink-3); font-size: 12px; }
+.avatar__name { font-size: var(--sc-text-sm); font-weight: 600; color: var(--sc-ink); }
+.avatar__intro { color: var(--sc-ink-3); font-size: 13px; }
 
 .blog-wrapper .pagination-nav { margin-top: 2rem; }
+
+/* 博客侧栏与归档页细节 */
+.blog-wrapper aside nav {
+  border-right: 1px solid var(--sc-rule);
+  padding-right: 1.25rem;
+}
+
+.blog-wrapper aside [class*="sidebarItemTitle"] {
+  font-size: var(--sc-text-sm);
+  font-weight: 600;
+  color: var(--sc-ink);
+}
+
+.blog-wrapper aside [class*="sidebarItemLink"] {
+  font-size: var(--sc-text-sm);
+  color: var(--sc-ink-2);
+  line-height: 1.55;
+  transition: color var(--sc-dur) var(--sc-ease);
+}
+
+.blog-wrapper aside [class*="sidebarItemLink"]:hover,
+.blog-wrapper aside [class*="sidebarItemLinkActive"] {
+  color: var(--sc-shelf);
+}
+
+.blog-wrapper aside [class*="yearGroupHeading"] {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sc-ink-3);
+}
+
+@media (max-width: 996px) {
+  .blog-wrapper aside nav {
+    border-right: 0;
+    padding-right: 0;
+  }
+}
 
 /* ==================================================================
    13 · 响应式与降级
@@ -879,14 +1126,14 @@ button[class*="copyButton"]:hover {
 @media (max-width: 996px) {
   .theme-doc-markdown { max-width: none; }
   .theme-doc-markdown::before { display: none; }
-  .markdown h2 { font-size: 1.2rem; margin-top: 2.1rem; }
+  .markdown h2 { font-size: 1.25rem; margin-top: 2.1rem; }
   .markdown > h1:first-child { font-size: 1.7rem; }
 }
 
 @media (max-width: 576px) {
   :root { --ifm-font-size-base: 15.5px; --ifm-line-height-base: 1.8; }
-  .markdown table { font-size: 12.5px; }
-  .markdown h2 { font-size: 1.12rem; }
+  .markdown table { font-size: 13px; }
+  .markdown h2 { font-size: 1.18rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

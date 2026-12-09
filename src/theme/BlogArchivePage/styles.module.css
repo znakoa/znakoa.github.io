@@ -1,0 +1,235 @@
+.page {
+  background: var(--sc-paper);
+  color: var(--sc-ink);
+  padding: 0 0 64px;
+}
+
+.container {
+  width: min(1160px, calc(100% - 96px));
+  margin: 0 auto;
+}
+
+/* 紧凑暖纸刊头，去掉深色 Hero 横幅 */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  padding: 46px 0 32px;
+  border-bottom: 1px solid var(--sc-rule);
+}
+
+.mastheadMain h1 {
+  font-size: clamp(2.15rem, 3.4vw, 2.85rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--sc-ink);
+  margin: 0 0 12px;
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--sc-text-body);
+  line-height: 1.85;
+  color: var(--sc-ink-2);
+}
+
+.yearJump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+
+.yearJump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--sc-text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--sc-ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--sc-dur) var(--sc-ease), border-color var(--sc-dur) var(--sc-ease);
+}
+
+.yearJump a:hover {
+  color: var(--sc-accent);
+  border-bottom-color: var(--sc-accent);
+}
+
+/* 年份时间账本：左年份 + 右文章列表 */
+.ledger {
+  display: flex;
+  flex-direction: column;
+}
+
+.yearSection {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.22fr) minmax(0, 1fr);
+  gap: 20px 56px;
+  padding: 36px 0;
+  border-bottom: 1px solid var(--sc-rule);
+  scroll-margin-top: 84px;
+}
+
+.yearAside {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 24px);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.yearTitle {
+  font-size: var(--sc-text-heading);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sc-ink);
+  margin: 0;
+}
+
+.yearCount {
+  font-size: var(--sc-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--sc-ink-3);
+}
+
+.postList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.postItem {
+  border-top: 1px solid var(--sc-rule);
+}
+
+.postItem:first-child {
+  border-top: 0;
+}
+
+.postRow {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 16px;
+  align-items: baseline;
+  gap: 16px;
+  padding: 15px 14px;
+  margin: 0 -14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--sc-ink);
+  transition: background-color var(--sc-dur) var(--sc-ease), color var(--sc-dur) var(--sc-ease);
+}
+
+.postRow:hover {
+  background: var(--sc-surface-2);
+  color: var(--sc-accent);
+  text-decoration: none;
+}
+
+.postDate {
+  font-size: var(--sc-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--sc-ink-3);
+  white-space: nowrap;
+}
+
+.postTitle {
+  font-size: var(--sc-text-body);
+  font-weight: 500;
+  line-height: 1.6;
+  color: inherit;
+  text-wrap: pretty;
+}
+
+.arrow,
+.arrowReverse {
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--sc-ink-3);
+  transition: transform var(--sc-dur) var(--sc-ease), color var(--sc-dur) var(--sc-ease);
+}
+
+.postRow:hover .arrow {
+  color: var(--sc-accent);
+  transform: translateX(3px);
+}
+
+.empty {
+  padding: 40px 0;
+  font-size: var(--sc-text-body);
+  color: var(--sc-ink-2);
+}
+
+.footerNav {
+  padding-top: 28px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--sc-text-sm);
+  font-weight: 500;
+  color: var(--sc-ink-2);
+  text-decoration: none;
+  transition: color var(--sc-dur) var(--sc-ease);
+}
+
+.backLink:hover {
+  color: var(--sc-accent);
+  text-decoration: underline;
+}
+
+.backLink:hover .arrowReverse {
+  color: var(--sc-accent);
+  transform: translateX(-3px);
+}
+
+@media (max-width: 860px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .yearSection {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 28px 0;
+  }
+
+  .yearAside {
+    position: static;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    width: calc(100% - 40px);
+  }
+
+  .masthead {
+    padding: 30px 0 24px;
+  }
+
+  .postRow {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 10px;
+    margin: 0 -10px;
+  }
+
+  .postRow .arrow {
+    display: none;
+  }
+}

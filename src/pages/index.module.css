@@ -1,141 +1,391 @@
-@font-face {
-  font-family: "Sumu Serif";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/noto-serif-sc-home.ttf') format('truetype');
+.page {
+  background: var(--sc-paper);
+  color: var(--sc-ink);
+  padding: 0 0 1px;
 }
 
-.page {
-  --blog-paper: #f8f8f3;
-  --blog-ink: #253a31;
-  --blog-muted: #59685f;
-  --blog-accent: #315f49;
-  --blog-feature: #e9eee4;
-  --blog-rule: #d9dfd5;
-  --blog-serif: "Sumu Serif", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
-  background: var(--blog-paper);
-  color: var(--blog-ink);
-  padding: 0 0 1px;
-  text-underline-offset: 5px;
-  scrollbar-color: var(--blog-muted) var(--blog-paper);
+.container {
+  width: min(1160px, calc(100% - 96px));
+  margin: 0 auto;
 }
-[data-theme='dark'] .page {
-  --blog-paper: #191e1b;
-  --blog-ink: #e5ebe1;
-  --blog-muted: #a8b7ab;
-  --blog-accent: #b4d1ac;
-  --blog-feature: #26372d;
-  --blog-rule: #3c4a3f;
+
+/* 紧凑刊头：直接把真实写作流推入首屏 */
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 24px 64px;
+  padding: 44px 0 34px;
+  border-bottom: 1px solid var(--sc-rule);
 }
-.page ::selection { background: var(--blog-accent); color: var(--blog-paper); }
-.page a { color: inherit; }
-.page a:hover { color: var(--blog-accent); }
-.page :focus-visible { outline: 2px solid var(--blog-accent); outline-offset: 5px; }
-.container { width: min(1160px, calc(100% - 96px)); margin: 0 auto; }
-.intro { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 88px; padding: 84px 0 80px; }
-.introBody h1 { font-family: var(--blog-serif); font-size: clamp(2.7rem, 4.2vw, 3.8rem); font-weight: 500; line-height: 1.5; letter-spacing: -0.025em; margin: 0 0 23px; color: var(--blog-ink); }
-.fullStop { color: var(--blog-accent); }
-.greeting { font-size: 17px; margin: 0 0 9px; }
-.greeting a { margin: 0 5px; text-decoration: underline; text-decoration-color: var(--blog-rule); }
-.introText { color: var(--blog-muted); font-size: 15px; line-height: 1.95; margin: 0; }
-.introLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; margin-top: 30px; }
-.primaryLink, .textLink, .featuredLink, .postRead, .archiveLink, .githubLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 14px; text-decoration: none; }
-.primaryLink { background: var(--blog-ink); color: var(--blog-paper) !important; border-radius: 6px; padding: 3px 18px; }
-.primaryLink:hover { background: var(--blog-accent); text-decoration: none; }
-.textLink { color: var(--blog-muted) !important; }
-.textLink:hover, .featuredLink:hover, .postRead:hover, .archiveLink:hover, .githubLink:hover { text-decoration: underline; }
-.featured { position: relative; isolation: isolate; background: var(--blog-feature); border-radius: 16px; padding: 38px 36px 28px; overflow: hidden; min-height: 322px; display: flex; flex-direction: column; }
-.featuredTitleLink { align-self: flex-start; }
-.featuredTitleLink:hover { text-decoration: none; }
-.featured h2 { max-width: 8em; margin: 0 0 14px; font-family: var(--blog-serif); font-size: 34px; font-weight: 500; line-height: 1.55; color: var(--blog-ink); }
-.featuredDescription { max-width: 23em; font-size: 15px; line-height: 1.85; margin: 0 0 26px; color: var(--blog-muted); }
-.featuredMeta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--blog-muted); margin-top: auto; }
-.featuredMeta time, .postMeta time { font-variant-numeric: tabular-nums; }
-.featuredLink { justify-content: flex-start; align-self: flex-start; margin-top: 6px; }
-.featuredMark { position: absolute; right: -12px; bottom: -51px; z-index: -1; font-family: var(--blog-serif); font-size: 180px; font-weight: 500; line-height: 1.3; color: var(--blog-ink); opacity: 0.045; pointer-events: none; }
-.readingLayout { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 80px; border-top: 1px solid var(--blog-rule); padding-top: 46px; }
-.writing { scroll-margin-top: 95px; min-width: 0; }
-.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.sectionHead h2 { font-family: var(--blog-serif); font-weight: 600; font-size: 27px; margin: 0; color: var(--blog-ink); }
-.sectionIntro { font-size: 14px; color: var(--blog-muted); margin: 8px 0 4px; }
-.post { padding: 29px 0 27px; border-bottom: 1px solid var(--blog-rule); }
-.postMeta { display: flex; align-items: center; gap: 17px; font-size: 12px; color: var(--blog-muted); margin-bottom: 9px; }
-.post h3 { font-size: 21px; font-weight: 600; line-height: 1.6; letter-spacing: -0.015em; color: var(--blog-ink); margin: 0 0 10px; text-wrap: pretty; }
-.post h3 a:hover { text-decoration-thickness: 1px; }
-.post p { font-size: 16px; line-height: 1.9; color: var(--blog-muted); max-width: 68ch; margin: 0 0 7px; }
-.postRead { min-height: 36px; font-size: 13px; justify-content: flex-start; }
-.archiveLink { justify-content: flex-start; margin-top: 22px; color: var(--blog-muted) !important; }
-.sidebar { border-left: 1px solid var(--blog-rule); padding-left: 28px; }
-.sidebar h2, .search label { display: block; color: var(--blog-ink); font-size: 16px; font-weight: 600; margin: 0 0 14px; line-height: 1.6; }
-.sidebar p { font-size: 14px; line-height: 1.95; color: var(--blog-muted); margin: 0 0 12px; }
-.about { padding: 6px 0 29px; }
-.notes { border-top: 1px solid var(--blog-rule); padding-top: 29px; }
-.notes ul { list-style: none; padding: 0; margin: 12px 0 4px; }
-.notes li a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; font-size: 13px; border-bottom: 1px solid var(--blog-rule); }
-.notes li a svg { flex-shrink: 0; width: 15px; }
-.search { margin-top: 32px; }
-.searchField { display: flex; border: 1px solid var(--blog-rule); border-radius: 6px; background: var(--blog-paper); }
-.searchField:focus-within { border-color: var(--blog-accent); outline: 2px solid var(--blog-accent); outline-offset: 3px; }
-.searchField input { min-width: 0; width: 100%; height: 46px; border: 0; background: transparent; color: var(--blog-ink); padding: 0 0 0 13px; font: inherit; font-size: 14px; caret-color: var(--blog-accent); outline: none !important; }
-.searchField input::placeholder { color: var(--blog-muted); opacity: 1; }
-.searchField button { display: grid; place-items: center; flex: 0 0 46px; border: 0; padding: 0; background: transparent; color: var(--blog-ink); cursor: pointer; border-radius: 4px; }
-.searchField button:hover { color: var(--blog-accent); background: var(--blog-feature); }
-.githubLink { margin-top: 13px; color: var(--blog-muted) !important; font-size: 12px; gap: 7px; }
-.signoff { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-top: 65px; padding: 28px 0 32px; border-top: 1px solid var(--blog-rule); }
-.signoff p { font-family: var(--blog-serif); font-size: 22px; margin: 0; }
-.signoff span { font-size: 13px; color: var(--blog-muted); }
-.empty { color: var(--blog-muted); padding: 32px 0; }
-.scrollTop { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--blog-feature); color: var(--blog-ink); border: 1px solid var(--blog-rule); border-radius: 6px; cursor: pointer; z-index: 50; }
-.scrollTop[hidden] { display: none; }
-.scrollTop:hover { background: var(--blog-rule); }
-@media (prefers-reduced-motion: no-preference) {
-  .introBody { animation: arrive 650ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  @keyframes arrive { from { transform: translateY(9px); filter: blur(1.2px); } to { transform: translateY(0); filter: blur(0); } }
+
+.masthead h1 {
+  font-family: var(--sc-font-serif);
+  font-size: clamp(2.35rem, 3.6vw, 3.15rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--sc-ink);
 }
-@media (max-width: 1100px) {
-  .intro { gap: 42px; }
-  .readingLayout { gap: 44px; grid-template-columns: minmax(0, 1fr) 250px; }
-  .featured { padding: 30px 26px 24px; }
-  .featured h2 { font-size: 30px; }
+
+.fullStop {
+  color: var(--sc-accent);
 }
-@media (max-width: 800px) {
-  .container { width: calc(100% - 48px); }
-  .intro { padding: 48px 0 46px; gap: 30px; }
-  .introBody h1 { font-size: 42px; }
-  .greeting { font-size: 15px; }
-  .desktopBreak { display: none; }
-  .introLinks { gap: 12px; margin-top: 22px; }
-  .featured { min-height: 300px; padding: 28px 24px 22px; }
-  .featured h2 { font-size: 27px; }
-  .readingLayout { gap: 35px; grid-template-columns: minmax(0, 1fr) 215px; padding-top: 32px; }
-  .sidebar { padding-left: 22px; }
+
+.mastheadMeta p {
+  margin: 0;
+  font-size: var(--sc-text-body);
+  line-height: 1.85;
+  color: var(--sc-ink-2);
+  max-width: 44ch;
 }
+
+.authorInline {
+  margin: 0 4px;
+  color: var(--sc-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--sc-rule-strong);
+  text-underline-offset: 4px;
+  transition: color var(--sc-dur) var(--sc-ease), text-decoration-color var(--sc-dur) var(--sc-ease);
+}
+
+.authorInline:hover {
+  color: var(--sc-accent);
+  text-decoration-color: var(--sc-accent);
+}
+
+/* 主阅读区：非对称双栏，开屏即见真实文章与技术笔记 */
+.readingLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(280px, 0.82fr);
+  gap: 64px;
+  padding-top: 36px;
+}
+
+.writing {
+  scroll-margin-top: 84px;
+  min-width: 0;
+}
+
+.sectionHead,
+.sidebarHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+/* Sumu Serif 仅打包 500 字重，严禁使用 600 以免浏览器合成伪粗体 */
+.serifHeading {
+  font-family: var(--sc-font-serif);
+  font-size: var(--sc-text-heading);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  color: var(--sc-ink);
+  margin: 0;
+}
+
+.sidebarHead h2,
+.colophon h2 {
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-heading);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  color: var(--sc-ink);
+  margin: 0;
+}
+
+.colophon h2 {
+  margin-bottom: 12px;
+}
+
+/* 最新一篇：扁平植物淡绿底面，紧凑承载真实内容 */
+.leadPost {
+  background: var(--sc-surface-2);
+  border-radius: 12px;
+  padding: 28px 30px 24px;
+  margin-bottom: 8px;
+}
+
+.leadPost h3,
+.post h3 {
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--sc-text-heading);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--sc-ink);
+  margin: 0 0 10px;
+  text-wrap: pretty;
+}
+
+.leadPost h3 a,
+.post h3 a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--sc-dur) var(--sc-ease);
+}
+
+.leadPost h3 a:hover,
+.post h3 a:hover {
+  color: var(--sc-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.leadPost p,
+.post p,
+.sidebarIntro {
+  font-size: var(--sc-text-body);
+  line-height: 1.85;
+  color: var(--sc-ink-2);
+  max-width: 60ch;
+  margin: 0 0 12px;
+}
+
+.postMeta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--sc-text-sm);
+  color: var(--sc-ink-3);
+  margin-bottom: 8px;
+}
+
+.postMeta time {
+  font-variant-numeric: tabular-nums;
+}
+
+.post {
+  padding: 26px 0 22px;
+  border-bottom: 1px solid var(--sc-rule);
+}
+
+.quietLink,
+.readLink,
+.archiveLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: var(--sc-text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--sc-dur) var(--sc-ease);
+}
+
+.quietLink,
+.archiveLink {
+  color: var(--sc-ink-2);
+}
+
+.readLink {
+  color: var(--sc-accent);
+}
+
+.quietLink:hover,
+.readLink:hover,
+.archiveLink:hover {
+  color: var(--sc-accent);
+  text-decoration: underline;
+}
+
+.arrow {
+  flex-shrink: 0;
+  transition: transform var(--sc-dur) var(--sc-ease);
+}
+
+.quietLink:hover .arrow,
+.readLink:hover .arrow,
+.archiveLink:hover .arrow,
+.noteList a:hover .arrow {
+  transform: translateX(3px);
+}
+
+.archiveLink {
+  margin-top: 18px;
+}
+
+/* 侧栏：精选技术笔记 + 订阅与归档 */
+.sidebar {
+  border-left: 1px solid var(--sc-rule);
+  padding-left: 36px;
+  min-width: 0;
+}
+
+.sidebarIntro {
+  margin-bottom: 16px;
+}
+
+.noteList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--sc-rule);
+}
+
+.noteList li {
+  border-bottom: 1px solid var(--sc-rule);
+}
+
+.noteList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+  padding: 12px 0;
+  font-size: var(--sc-text-body);
+  line-height: 1.55;
+  color: var(--sc-ink);
+  text-decoration: none;
+  transition: color var(--sc-dur) var(--sc-ease);
+}
+
+.noteList a:hover {
+  color: var(--sc-accent);
+}
+
+.colophon {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--sc-rule);
+}
+
+.colophonLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+/* 页尾收束 */
+.signoff {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 56px;
+  padding: 26px 0 32px;
+  border-top: 1px solid var(--sc-rule);
+}
+
+.signoff span {
+  font-size: var(--sc-text-sm);
+  color: var(--sc-ink-3);
+}
+
+.empty {
+  font-size: var(--sc-text-body);
+  color: var(--sc-ink-2);
+  padding: 28px 0;
+}
+
+.scrollTop {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--sc-surface-2);
+  color: var(--sc-ink);
+  border: 1px solid var(--sc-rule);
+  border-radius: 6px;
+  cursor: pointer;
+  z-index: 50;
+  transition: background-color var(--sc-dur) var(--sc-ease), border-color var(--sc-dur) var(--sc-ease), transform var(--sc-dur) var(--sc-ease);
+}
+
+.scrollTop[hidden] {
+  display: none;
+}
+
+.scrollTop:hover {
+  background: var(--sc-surface-3);
+  border-color: var(--sc-rule-strong);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1080px) {
+  .masthead {
+    gap: 20px 40px;
+  }
+
+  .readingLayout {
+    gap: 44px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.85fr);
+  }
+
+  .sidebar {
+    padding-left: 28px;
+  }
+}
+
+@media (max-width: 820px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .masthead {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 32px 0 26px;
+  }
+
+  .readingLayout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-top: 28px;
+  }
+
+  .sidebar {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--sc-rule);
+    padding-top: 28px;
+  }
+}
+
 @media (max-width: 640px) {
-  .container { width: calc(100% - 40px); }
-  .intro { grid-template-columns: 1fr; padding: 38px 0 35px; gap: 32px; }
-  .introBody h1 { font-size: clamp(2.5rem, 10.5vw, 3.15rem); line-height: 1.45; margin-bottom: 19px; }
-  .introText { font-size: 15px; }
-  .introLinks { gap: 20px; }
-  .primaryLink { padding: 4px 14px; font-size: 13px; }
-  .featured { min-height: 245px; padding: 25px 25px 20px; }
-  .featured h2 { font-size: 29px; max-width: none; }
-  .featuredDescription { font-size: 14px; margin-bottom: 17px; }
-  .featuredMark { font-size: 150px; }
-  .readingLayout { grid-template-columns: 1fr; gap: 40px; padding-top: 26px; }
-  .sectionHead h2 { font-size: 25px; }
-  .sectionIntro { font-size: 13px; }
-  .post { padding: 25px 0 21px; }
-  .post h3 { font-size: 19px; }
-  .post p { font-size: 15px; }
-  .postRead { min-height: 44px; }
-  .sidebar { border-left: 0; padding-left: 0; border-top: 1px solid var(--blog-rule); padding-top: 28px; }
-  .about { padding-top: 0; }
-  .sidebar h2 { font-size: 18px; }
-  .notes li a { font-size: 14px; }
-  .githubLink { font-size: 13px; }
-  .signoff { margin-top: 34px; padding: 25px 0; }
-  .signoff p { font-size: 19px; }
-  .signoff span { font-size: 12px; }
-  .scrollTop { right: 15px; bottom: 15px; }
+  .container {
+    width: calc(100% - 40px);
+  }
+
+  .masthead {
+    padding: 26px 0 22px;
+  }
+
+  .masthead h1 {
+    font-size: clamp(2rem, 9.2vw, 2.5rem);
+  }
+
+  .leadPost {
+    padding: 22px 20px 18px;
+  }
+
+  .post {
+    padding: 22px 0 18px;
+  }
+
+  .quietLink,
+  .readLink,
+  .archiveLink {
+    min-height: 44px;
+  }
+
+  .signoff {
+    margin-top: 36px;
+    padding: 22px 0 26px;
+  }
+
+  .scrollTop {
+    right: 16px;
+    bottom: 16px;
+  }
 }

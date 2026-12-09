@@ -9,7 +9,19 @@ RandomNotes:
 
 AI:
   label: AI
-  description: 关于AI使用的内容
+  description: 关于 AI 工程与编程工具的内容
+
+开源:
+  label: 开源
+  description: GitHub 热门开源项目与工具拆解
+
+前端:
+  label: 前端
+  description: 前端框架、工程化与浏览器技术
+
+科技观察:
+  label: 科技观察
+  description: 全球科技与软件工程趋势观察
 
 设计:
   label: 设计

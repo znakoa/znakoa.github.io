@@ -69,6 +69,7 @@ const config: Config = {
                 blog: {
                     showReadingTime: true,
                     blogSidebarTitle: '日常随记',
+                    blogSidebarCount: 'ALL',
                     feedOptions: {
                         type: ['rss', 'atom'],
                         xslt: true,
@@ -105,7 +106,7 @@ const config: Config = {
             hideOnScroll: false,
             items: [
                 {to: '/', label: '首页', position: 'left', activeBaseRegex: '^/$'},
-                {to: '/blog', label: '文章', position: 'left'},
+                {to: '/blog', label: '日常随记', position: 'left'},
                 {to: '/docs', label: '技术笔记', position: 'left'},
                 {
                     type: 'search',
@@ -129,7 +130,7 @@ const config: Config = {
                     title: '继续逛逛',
                     items: [
                         {
-                            label: '所有文章',
+                            label: '日常随记',
                             to: '/blog',
                         },
                         {

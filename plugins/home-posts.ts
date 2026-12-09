@@ -13,7 +13,29 @@ type BlogContent = {
   }>;
 };
 
-/** Reuse normalized dates, visibility and permalinks from the blog plugin. */
+type DocsContent = {
+  loadedVersions?: Array<{
+    docs: Array<{
+      id: string;
+      title: string;
+      description: string;
+      permalink: string;
+      unlisted?: boolean;
+      draft?: boolean;
+    }>;
+  }>;
+};
+
+const CURATED_DOC_IDS = [
+  'handbooks/chunked-upload',
+  'handbooks/javascript-core',
+  'handbooks/browser-core',
+  'handbooks/http-network',
+  'handbooks/ai-engineering',
+  'reference/gitorder',
+];
+
+/** Reuse normalized blog posts and curated docs metadata from Docusaurus plugins. */
 export default function homePosts(): Plugin {
   return {
     name: 'personal-blog-home',
@@ -29,7 +51,21 @@ export default function homePosts(): Plugin {
           date: new Date(post.date).toISOString().slice(0, 10),
           to: post.permalink,
         }));
-      actions.setGlobalData({posts});
+
+      const docsContent = allContent['docusaurus-plugin-content-docs']?.default as DocsContent | undefined;
+      const allDocs = (docsContent?.loadedVersions?.[0]?.docs ?? []).filter(
+        (doc) => !doc.unlisted && !doc.draft,
+      );
+      const docById = new Map(allDocs.map((doc) => [doc.id, doc]));
+      const notes = CURATED_DOC_IDS
+        .map((id) => docById.get(id))
+        .filter((doc): doc is NonNullable<typeof doc> => Boolean(doc))
+        .map((doc) => ({
+          title: doc.title,
+          to: doc.permalink,
+        }));
+
+      actions.setGlobalData({posts, notes});
     },
   };
 }

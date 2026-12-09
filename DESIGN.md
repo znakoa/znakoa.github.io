@@ -98,7 +98,7 @@ components:
 
 Warm paper, botanical ink, calm serif titles and thin rules make the homepage feel like a personal place to read. Authorship and real writing lead; technical notes remain available without becoming the site's identity. Preserve the name 苏木, existing wordmark and natural Chinese voice.
 
-This is the implemented homepage system, extracted from `src/pages/index.module.css` and `src/pages/index.tsx`. Its color variables are scoped to the homepage. Shared navigation and the footer retain the existing `src/css/custom.css` system; article, archive, author and document pages have not been migrated to the homepage palette or typography. The surface composition and approved direction provenance live in `.impeccable/surfaces/home.md`.
+This is the unified site design system shared across the homepage (`src/pages/index.tsx`), author profile (`src/pages/about.tsx`), shared navbar/footer, blog pages, and documentation shell (`src/css/custom.css`). Domain shelf hues (`src/clientModules/shelfHue.ts`) remain active on `/docs/*` topic sub-routes as functional reading markers, while `/`, `/blog`, `/about`, and `/search` use the botanical green brand accent.
 
 **Key Characteristics:**
 
