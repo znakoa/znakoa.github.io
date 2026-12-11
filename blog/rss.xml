@@ -4,10 +4,133 @@
         <title>苏木 Blog</title>
         <link>https://blog.nakoa.cc/blog</link>
         <description>苏木 Blog</description>
-        <lastBuildDate>Thu, 10 Dec 2026 20:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 11 Dec 2026 20:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>zh-CN</language>
+        <item>
+            <title><![CDATA[借鉴开源项目，我用 MCP App 手搓了专属公众号工作台]]></title>
+            <link>https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio</link>
+            <guid>https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio</guid>
+            <pubDate>Fri, 11 Dec 2026 20:00:00 GMT</pubDate>
+            <description><![CDATA[调研完 dsh-wechat-studio 后，我用 MCP App 手搓了一套本地公众号工作台，打通备稿、排版、SOP 体检、草稿箱直推与博客同步，顺手复盘踩过的 5 个工程坑。]]></description>
+            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="借鉴开源项目，我用 MCP App 手搓了专属公众号工作台" src="https://blog.nakoa.cc/assets/images/cover-82131e340194a39b38fa882444414d7b.jpg" width="1344" height="572" class="img_VlLj"></p>
+<p>写技术公众号久了就会发现，真正耗人的活儿大多发生在正文写完之后。</p>
+<p>随手刷到好项目记在备忘录里，转头找不着；定稿之后先去网页排版器粘 Markdown，调完样式又手动上传封面图、填 64 字节以内的标题和 120 字以内的摘要；推完微信草稿箱，还得再把同一篇文章去公众号化、改 Frontmatter、推到个人 Docusaurus 博客。整套动作跑下来，写完一篇稿子经常还要再折腾二三十分钟。</p>
+<p>前两天在 GitHub 上刷到一个开源项目 <code>lqshow/dsh-wechat-studio</code>，把公众号从备稿攒料、排版预览、体检校验到草稿箱直推做成了一套完整工作台。我把它的仓库结构完整看了一遍，没直接拿来套壳，顺着平时在 Antigravity 里写稿的习惯，参考它的核心设计，用 <strong>MCP App</strong> 协议给自己手搓了一套更贴身的本地工作台——「数字游民成稿台」。</p>
+<p>今天趁着刚跑通、记忆还热乎，把这套工作台的架构取舍、核心模块实现，以及落地过程中踩过的 5 个工程坑完整复盘一遍。</p>
+<hr>
+<!-- -->
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="一从-dsh-wechat-studio-学到了什么又改掉了什么">一、从 <code>dsh-wechat-studio</code> 学到了什么，又改掉了什么？<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E4%B8%80%E4%BB%8E-dsh-wechat-studio-%E5%AD%A6%E5%88%B0%E4%BA%86%E4%BB%80%E4%B9%88%E5%8F%88%E6%94%B9%E6%8E%89%E4%BA%86%E4%BB%80%E4%B9%88" class="hash-link" aria-label="一从-dsh-wechat-studio-学到了什么又改掉了什么的直接链接" title="一从-dsh-wechat-studio-学到了什么又改掉了什么的直接链接" translate="no">​</a></h2>
+<p>拆完 <code>dsh-wechat-studio</code> 的源码和设计后，有三个设计我直接借了过来：</p>
+<ul>
+<li class=""><strong>备稿攒料的双层结构</strong>：随手冒出来的零碎观点、GitHub 链接先扔进「纸条箱」，攒出主题后再归进「选题袋」或「商单袋」，商单袋还能记合作方和 Brief，避免灵感散落在聊天记录和便签里。</li>
+<li class=""><strong>SMIL 动画 SVG 卡片</strong>：微信公众号不支持 <code>&lt;script&gt;</code> 和外链样式，但白名单放行了原生 <code>&lt;svg&gt;</code> 与 <code>&lt;animate&gt;</code> 标签。用轻量 DSL 块直接生成带渐进动画的流程图、对比卡、时间线，读起来比干巴巴的截图舒服得多。</li>
+<li class=""><strong>面向 Agent 的技能与 CLI 解耦</strong>：把封面规范、插图规范、SVG 卡片和工作台操作都沉淀成标准 Skill，AI 和人用同一套规则协作。</li>
+</ul>
+<p>但直接拿过来用，在我自己的环境里会遇到三处水土不服：</p>
+<ol>
+<li class=""><strong>不想为了发文章再多开一个常驻 Web 服务和浏览器标签页</strong>。我平时写稿、查源码、修 bug 全在 Antigravity 里完成，工作台最好直接长在 IDE 侧边栏里。</li>
+<li class=""><strong>本机环境很现实</strong>：Windows 机器默认 PATH 挂着老版本 Node 16，也没装 Python。任何依赖 Python 脚本做图片处理或 SVG 渲染的链路，换台机子就容易断。</li>
+<li class=""><strong>我多了一条强耦合的个人博客链路</strong>：每篇公众号定稿后，还要同步到自己的 Docusaurus 博客并触发 GitHub Pages 自动构建，同时必须保留一套固定 SOP 体检规则（64 字节标题、76 字符代码行宽、去 AI 味、封面 2.35:1 验片）。</li>
+</ol>
+<p>敲定的方案很直接：<strong>保留它的产品抽象，换掉底层形态</strong>——用 TypeScript + Node 22 写成零重依赖的 <strong>Antigravity MCP App 插件</strong>，前后端全打包成单文件本地运行。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="工作台形态演进">工作台形态演进<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%B7%A5%E4%BD%9C%E5%8F%B0%E5%BD%A2%E6%80%81%E6%BC%94%E8%BF%9B" class="hash-link" aria-label="工作台形态演进的直接链接" title="工作台形态演进的直接链接" translate="no">​</a></h3>
+<p>把外部网页工具收进 IDE 侧栏，变成 Agent 可直连的本地插件</p>
+<ul>
+<li class=""><strong>旧工作流</strong>：便签记选题 / 网页粘排版 / 手动传图同步</li>
+<li class=""><strong>新成稿台</strong>：纸条选题袋 / 侧栏真机预览 / 体检直推双端</li>
+</ul>
+<blockquote>
+<p><strong>要点</strong>：核心变化：工作台直接运行在写稿环境内，AI 与人工共享状态</p>
+</blockquote>
+<blockquote>
+<p>少切一次窗口，就能多留十分钟给内容本身</p>
+</blockquote>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="二整套工作台的真实架构拆解">二、整套工作台的真实架构拆解<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E4%BA%8C%E6%95%B4%E5%A5%97%E5%B7%A5%E4%BD%9C%E5%8F%B0%E7%9A%84%E7%9C%9F%E5%AE%9E%E6%9E%B6%E6%9E%84%E6%8B%86%E8%A7%A3" class="hash-link" aria-label="二、整套工作台的真实架构拆解的直接链接" title="二、整套工作台的真实架构拆解的直接链接" translate="no">​</a></h2>
+<p>整个项目放在 <code>studio/</code> 目录下，源码一共 <strong>16 个文件</strong>，拆成三层：核心业务引擎（<code>src/core/</code>，12 个模块）、MCP 服务端（<code>src/server/index.ts</code>，887 行）、单文件交互界面（<code>src/ui/</code>）。</p>
+<p>打包完的产物很克制：</p>
+<div class="language-text codeBlockContainer_paKl theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_Q5A5"><pre tabindex="0" class="prism-code language-text codeBlock_pNfp thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_K02g"><div class="token-line" style="color:#393A34"><span class="token plain">studio/</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── src/</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   ├── core/</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   ├── config.ts       # 配置加载（公开默认 + 本地私有覆盖）</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   ├── prep.ts         # 纸条箱 + 选题袋/商单袋 + 智能标题/Slug</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   ├── workspace.ts    # 发布包扫描 + 纯 TS 图片宽高解析</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   ├── audit.ts        # SOP 8 项发布前自动体检</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   ├── renderer.ts     # 微信内联 HTML 渲染 + 零依赖语法高亮</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   ├── svg-cards.ts    # 8 类微信白名单 SMIL 动画 SVG 引擎</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   ├── wechat-api.ts   # 封面上传、正文图转 CDN、draft/add 直推</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   │   └── blog-sync.ts    # Docusaurus 清洗、MDX 3 排雷与精准推送</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   ├── server/index.ts     # MCP 服务端（5 个工具 + ui:// 资源）</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">│   └── ui/                 # 单文件打包后的交互面板与真机预览</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">└── dist/</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    ├── server.mjs          # ~172 KB，Node 22 直接运行</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    └── app.html            # ~488 KB，内联 JS/CSS 注入隔离 iframe</span><br></div></code></pre></div></div>
+<p>顺着一篇文章从无到有的生命周期，工作台里只留了四个主标签页：<strong>备稿、排版、体检、发布</strong>。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="1-备稿区三步拆分流水线--防误进门禁">1. 备稿区：三步拆分流水线 + 防误进门禁<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#1-%E5%A4%87%E7%A8%BF%E5%8C%BA%E4%B8%89%E6%AD%A5%E6%8B%86%E5%88%86%E6%B5%81%E6%B0%B4%E7%BA%BF--%E9%98%B2%E8%AF%AF%E8%BF%9B%E9%97%A8%E7%A6%81" class="hash-link" aria-label="1. 备稿区：三步拆分流水线 + 防误进门禁的直接链接" title="1. 备稿区：三步拆分流水线 + 防误进门禁的直接链接" translate="no">​</a></h3>
+<p>最初我把「选题袋转发布包」做成了一个大按钮，点一下就生成一个空骨架 <code>.md</code> 文件并直接跳去排版页。自己用了不到十分钟就觉得别扭：骨架里根本没有正文，封面也没画，跳进排版页盯着占位符看毫无意义。</p>
+<p>后面我直接把备稿袋底部拆成了三步独立流水线：</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="备稿成稿三步流水线">备稿成稿三步流水线<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%A4%87%E7%A8%BF%E6%88%90%E7%A8%BF%E4%B8%89%E6%AD%A5%E6%B5%81%E6%B0%B4%E7%BA%BF" class="hash-link" aria-label="备稿成稿三步流水线的直接链接" title="备稿成稿三步流水线的直接链接" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>建稿件骨架</strong>：按完整词边界生成 Slug 与 3 个备选标题，创建 .md 模板</li>
+<li class=""><strong>AI 生成正文</strong>：侧栏一键派发 Agent 查证撰稿，串联两步去 AI 味写回文件</li>
+<li class=""><strong>AI 生成封面</strong>：独立按 2.35:1 规范出图并读图验片，不改动正文一字</li>
+</ul>
+<blockquote>
+<p>每一步单独亮绿标记，未写正文禁止进排版，已发布禁止重复推送</p>
+</blockquote>
+<p>顺手加了两道很实在的护栏：</p>
+<ul>
+<li class=""><strong>未写正文禁止进排版</strong>：扫描器通过字数与模板占位符算出 <code>hasBodyContent</code> 标记，没生成正文的骨架稿在「排版」侧栏直接隐藏，排期表里的「排版」和「去发布」按钮自动置灰。</li>
+<li class=""><strong>已发布前后端双锁防误推</strong>：状态切成「已发布」后，列表和发布页按钮全部禁用，服务端 <code>push_wechat_draft</code> 与 <code>blog_sync</code> 也会二次拦截，想重推必须先手动把状态改回「待推送」。</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="2-排版引擎纯-ts-语法高亮--smil-动画卡--高仿真手机壳">2. 排版引擎：纯 TS 语法高亮 + SMIL 动画卡 + 高仿真手机壳<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#2-%E6%8E%92%E7%89%88%E5%BC%95%E6%93%8E%E7%BA%AF-ts-%E8%AF%AD%E6%B3%95%E9%AB%98%E4%BA%AE--smil-%E5%8A%A8%E7%94%BB%E5%8D%A1--%E9%AB%98%E4%BB%BF%E7%9C%9F%E6%89%8B%E6%9C%BA%E5%A3%B3" class="hash-link" aria-label="2. 排版引擎：纯 TS 语法高亮 + SMIL 动画卡 + 高仿真手机壳的直接链接" title="2. 排版引擎：纯 TS 语法高亮 + SMIL 动画卡 + 高仿真手机壳的直接链接" translate="no">​</a></h3>
+<p>微信公众平台会直接过滤 <code>&lt;style&gt;</code>、外链 CSS 和 <code>class</code>，因此排版器必须把每一条样式直接写进元素的行内 <code>style</code>。</p>
+<p>我在 <code>renderer.ts</code> 里做了三件事：</p>
+<ul>
+<li class=""><strong>4 套工程师向内联皮肤</strong>：深海科技蓝、极客技术青、瑞士极简灰、杂志暖纸白，一键切换实时预览。</li>
+<li class=""><strong>零依赖词法高亮器</strong>：没引入庞大的 Highlight.js 打包体积，自己写了一个不到 200 行的单趟词法扫描器，把注释、关键字、函数名、字符串、十六进制数字分别包成行内 <code>&lt;span style="color:..."&gt;</code>，复制进微信编辑器原样保留。</li>
+<li class=""><strong>纯 TS 实现 8 类 SMIL SVG 动画卡</strong>：支持 <code>svg-concept</code>、<code>svg-steps</code>、<code>svg-compare</code>、<code>svg-table</code>、<code>svg-bars</code>、<code>svg-timeline</code>、<code>svg-breakdown</code>、<code>svg-phone</code>。全程不碰 <code>id</code>、<code>class</code>、<code>filter</code> 和渐变引用，严格贴合微信 SVG 白名单。</li>
+</ul>
+<p>右侧预览区也干脆顺手改成了带灵动岛、实体侧键和微信原生导航栏的高仿真手机壳，内屏宽度定在 <code>372px</code>，贴近真机阅读折行。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="3-sop-8-项体检--双端直发">3. SOP 8 项体检 + 双端直发<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#3-sop-8-%E9%A1%B9%E4%BD%93%E6%A3%80--%E5%8F%8C%E7%AB%AF%E7%9B%B4%E5%8F%91" class="hash-link" aria-label="3. SOP 8 项体检 + 双端直发的直接链接" title="3. SOP 8 项体检 + 双端直发的直接链接" translate="no">​</a></h3>
+<p>发布前点一下「体检」，<code>audit.ts</code> 会自动跑完 8 项检查并打分：微信 64 字节标题上限、120 字摘要区间、2.35:1 封面比例与体积、常见 AI 套话、76 字符代码行宽、违禁词、未清理占位符以及本地图片路径。</p>
+<p>确认通过后，发布页分两个子标签：</p>
+<ul>
+<li class=""><strong>微信公众号草稿箱</strong>：自动读取本地 gitignore 隔离的凭证，把封面传成永久素材，把正文里的本地图片批量换掉成微信 CDN 链接，再调用 <code>cgi-bin/draft/add</code> 写入草稿箱。如果碰到微信经典的 <code>40164</code> 白名单报错，直接从报错文本里正则抠出当前公网 IP，旁边放一个「复制公网 IP」按钮，省去手翻日志。</li>
+<li class=""><strong>个人博客（Docusaurus）</strong>：自动剥离公众号顶部发布包信息和文末引流卡、把 <code>svg-*</code> 动画块降级成干净的 Markdown 表格或列表、转义 MDX 3 敏感符号、连同封面图一起打包进 <code>blog/YYYY-MM-DD-&lt;slug&gt;/index.md</code>，跑完零依赖校验脚本 <code>validate_post.mjs</code> 退出码为 <code>0</code> 才执行精准 <code>git add</code> 和 <code>git push</code>。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="三把个人工具改造成可开源仓库">三、把个人工具改造成可开源仓库<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E4%B8%89%E6%8A%8A%E4%B8%AA%E4%BA%BA%E5%B7%A5%E5%85%B7%E6%94%B9%E9%80%A0%E6%88%90%E5%8F%AF%E5%BC%80%E6%BA%90%E4%BB%93%E5%BA%93" class="hash-link" aria-label="三、把个人工具改造成可开源仓库的直接链接" title="三、把个人工具改造成可开源仓库的直接链接" translate="no">​</a></h2>
+<p>功能跑通后，我顺手把整个工作区按开源项目的标准理了一遍。原本根目录摊着 <code>01</code> 到 <code>04</code> 四份中文运营手册，源码里也零星写死了公众号名字和本地博客目录。</p>
+<p>重构完的目录边界清晰很多：</p>
+<table><thead><tr><th>目录 / 文件</th><th>职责与开源策略</th></tr></thead><tbody><tr><td><code>config/studio.config.json</code></td><td>公开站点配置：品牌名、栏目占比、SOP 阈值、默认皮肤</td></tr><tr><td><code>config/studio.local.json</code></td><td>本地私有覆盖（已加 <code>.gitignore</code>）：博客本地路径、线上域名</td></tr><tr><td><code>studio/data/*.local.json</code></td><td>微信 <code>AppID</code> / <code>AppSecret</code> 凭证（仅存本地，严禁入库）</td></tr><tr><td><code>docs/</code></td><td>归档定位手册、内容规划、写作 SOP 与情报源清单</td></tr><tr><td><code>.agents/skills/</code></td><td>去 AI 味、保真审稿、封面规范、SVG 卡片与博客同步技能</td></tr></tbody></table>
+<p>配置加载顺序固定为「代码默认值 → <code>studio.config.json</code> → <code>studio.local.json</code> → 环境变量」。别人把仓库拉下来，改一份配置模板就能换成自己的公众号和博客，不用动一行 TypeScript 源码。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="四落地过程中踩过的-5-个真实工程坑">四、落地过程中踩过的 5 个真实工程坑<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%9B%9B%E8%90%BD%E5%9C%B0%E8%BF%87%E7%A8%8B%E4%B8%AD%E8%B8%A9%E8%BF%87%E7%9A%84-5-%E4%B8%AA%E7%9C%9F%E5%AE%9E%E5%B7%A5%E7%A8%8B%E5%9D%91" class="hash-link" aria-label="四、落地过程中踩过的 5 个真实工程坑的直接链接" title="四、落地过程中踩过的 5 个真实工程坑的直接链接" translate="no">​</a></h2>
+<p>代码写顺的时候很快，真正花时间打磨的，全是实测时冒出来的细节问题。挑 5 个最有代表性的记下来，后面有人写 MCP App 或微信排版工具可以直接避开。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="坑-1mcp-工具注册了-17-个后面的全被权限禁用">坑 1：MCP 工具注册了 17 个，后面的全被权限禁用<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%9D%91-1mcp-%E5%B7%A5%E5%85%B7%E6%B3%A8%E5%86%8C%E4%BA%86-17-%E4%B8%AA%E5%90%8E%E9%9D%A2%E7%9A%84%E5%85%A8%E8%A2%AB%E6%9D%83%E9%99%90%E7%A6%81%E7%94%A8" class="hash-link" aria-label="坑 1：MCP 工具注册了 17 个，后面的全被权限禁用的直接链接" title="坑 1：MCP 工具注册了 17 个，后面的全被权限禁用的直接链接" translate="no">​</a></h3>
+<p>初版我图省事，给每个界面操作（保存草稿、读写微信配置、新建选题袋、推送博客……）都单独注册了一个 MCP 工具，一口气注册了 17 个。结果界面一保存配置，直接甩出一句：</p>
+<div class="language-text codeBlockContainer_paKl theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_Q5A5"><pre tabindex="0" class="prism-code language-text codeBlock_pNfp thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_K02g"><div class="token-line" style="color:#393A34"><span class="token plain">MCP error 7: [permission_denied]</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">tool "app_save_wechat_config" is disabled</span><br></div></code></pre></div></div>
+<p><strong>解法</strong>：把模型需要调用的入口收拢到最小，界面内部专用的动作全部合并成一个 <code>app_studio</code> 统一分发器。重构完整个服务端只剩 <strong>5 个工具</strong>（<code>open_studio</code>、<code>app_studio</code>、<code>audit_article</code>、<code>render_wechat_html</code>、<code>push_wechat_draft</code>）：</p>
+<div class="language-ts codeBlockContainer_paKl theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_Q5A5"><pre tabindex="0" class="prism-code language-ts codeBlock_pNfp thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_K02g"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic">// 所有 UI 内部 RPC 收口到单一分发器，避免工具数量膨胀</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token function" style="color:#d73a49">registerAppTool</span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">server</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">'app_studio'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  inputSchema</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    action</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> z</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">enum</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">[</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token string" style="color:#e3116c">'get_workspace'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">'get_article'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">'save_article'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token string" style="color:#e3116c">'save_wechat_config'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">'push_wechat_draft'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">'blog_sync'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token punctuation" style="color:#393A34">]</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    payload</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> z</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">record</span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">z</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">string</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> z</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">any</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">optional</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token punctuation" style="color:#393A34">}</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  _meta</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"> ui</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"> visibility</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token string" style="color:#e3116c">'app'</span><span class="token punctuation" style="color:#393A34">]</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">}</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">}</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token punctuation" style="color:#393A34">}</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> handler</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
+<p>改完不仅权限报错消失了，模型上下文里的工具定义开销也压低了一大截。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="坑-2点测试连通性没任何反馈排查发现凭证被自己冲掉了">坑 2：点「测试连通性」没任何反馈，排查发现凭证被自己冲掉了<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%9D%91-2%E7%82%B9%E6%B5%8B%E8%AF%95%E8%BF%9E%E9%80%9A%E6%80%A7%E6%B2%A1%E4%BB%BB%E4%BD%95%E5%8F%8D%E9%A6%88%E6%8E%92%E6%9F%A5%E5%8F%91%E7%8E%B0%E5%87%AD%E8%AF%81%E8%A2%AB%E8%87%AA%E5%B7%B1%E5%86%B2%E6%8E%89%E4%BA%86" class="hash-link" aria-label="坑 2：点「测试连通性」没任何反馈，排查发现凭证被自己冲掉了的直接链接" title="坑 2：点「测试连通性」没任何反馈，排查发现凭证被自己冲掉了的直接链接" translate="no">​</a></h3>
+<p>配好微信 <code>AppID</code> 和 <code>AppSecret</code> 后点测试按钮，界面静悄悄的什么都没弹。打日志一看，服务端收到的 <code>AppSecret</code> 长度居然是 <code>0</code>。</p>
+<p>追查下去发现两个叠在一起的 bug：</p>
+<ol>
+<li class="">输入框失焦或触发提示时，早期版本的 <code>showToast()</code> 会顺手触发整页 <code>render()</code>，把用户刚填进 DOM、还没同步进状态对象的 <code>AppSecret</code> 给重绘清空了。</li>
+<li class="">微信接口请求没加超时控制，网络卡住时前端也没展示 loading 状态。</li>
+</ol>
+<p><strong>解法</strong>：把提示条拆到独立挂载节点 <code>#toast-host</code>（不触发整页重绘，顺带也修好了中文输入法打字中断的问题）；点击保存或测试前先强制执行 <code>syncWeChatFormFromDom()</code> 抓取实时输入；所有微信 API 请求统一加上 <code>AbortSignal.timeout(12000)</code>。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="坑-3手机预览区就是滚不动">坑 3：手机预览区就是滚不动<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%9D%91-3%E6%89%8B%E6%9C%BA%E9%A2%84%E8%A7%88%E5%8C%BA%E5%B0%B1%E6%98%AF%E6%BB%9A%E4%B8%8D%E5%8A%A8" class="hash-link" aria-label="坑 3：手机预览区就是滚不动的直接链接" title="坑 3：手机预览区就是滚不动的直接链接" translate="no">​</a></h3>
+<p>排版页左右分栏，左边 Markdown 编辑器滚得很顺滑，右边手机预览框怎么滑滚轮都不动。</p>
+<p>打开布局一查，经典的 Flex 嵌套陷阱：外层 <code>.preview-col</code> 是竖向 Flex 容器，里面的手机外壳 <code>.phone-device</code> 既没设 <code>flex-shrink: 0</code> 又挂了 <code>overflow: hidden</code>，导致手机外壳被压缩或撑爆，内层 <code>.phone-body</code> 根本没拿到确定的约束高度。</p>
+<p><strong>解法</strong>：外层手机壳锁死 <code>height: 100%; flex-shrink: 0; display: flex; flex-direction: column;</code>，内屏滚动区明确写 <code>flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;</code>。少写一个 <code>min-height: 0</code>，Flex 子元素在 Chromium 下就不会触发内部滚动条。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="坑-4windows-下代码块变成宋体行内代码还被硬切两半">坑 4：Windows 下代码块变成宋体，行内代码还被硬切两半<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%9D%91-4windows-%E4%B8%8B%E4%BB%A3%E7%A0%81%E5%9D%97%E5%8F%98%E6%88%90%E5%AE%8B%E4%BD%93%E8%A1%8C%E5%86%85%E4%BB%A3%E7%A0%81%E8%BF%98%E8%A2%AB%E7%A1%AC%E5%88%87%E4%B8%A4%E5%8D%8A" class="hash-link" aria-label="坑 4：Windows 下代码块变成宋体，行内代码还被硬切两半的直接链接" title="坑 4：Windows 下代码块变成宋体，行内代码还被硬切两半的直接链接" translate="no">​</a></h3>
+<p>渲染出来的微信预览乍一看能用，细看有两个很影响观感的问题：</p>
+<ul>
+<li class="">代码块里的英文字母全变成了带衬线的新宋体，单引号发弯，字母间距奇宽。原因是样式只写在了 <code>&lt;pre&gt;</code> 上，内层 <code>&lt;code&gt;</code> 没单独声明 <code>font-family</code>，Windows Chromium 的默认样式表让 <code>&lt;code&gt;</code> 覆盖成了系统默认等宽字体（中文 Windows 下就是新宋体）。</li>
+<li class="">正文里的 <code>tags.yml</code> 被切成了 <code>tags.ym</code> 和 <code>l</code>，<code>mmbiz.qpic.cn</code> 断成了 <code>m</code> 和 <code>mbiz.qpic.cn</code>——罪魁祸首是行内代码挂了一句 <code>word-break: break-all</code>。</li>
+</ul>
+<p><strong>解法</strong>：在 <code>&lt;pre&gt;</code> 和 <code>&lt;code&gt;</code> 上同时声明完整的等宽字体栈（<code>Cascadia Code / JetBrains Mono / Consolas / Menlo</code>）并归零 <code>letter-spacing</code>；行内代码对 28 字符以内的短标签统一改用 <code>white-space: nowrap</code>，字号改成相对单位 <code>0.87em</code>，放在 <code>H2</code> 标题里也能自然对齐。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="坑-5标题和文件名按固定字数硬截断直接把英文词腰斩">坑 5：标题和文件名按固定字数硬截断，直接把英文词腰斩<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E5%9D%91-5%E6%A0%87%E9%A2%98%E5%92%8C%E6%96%87%E4%BB%B6%E5%90%8D%E6%8C%89%E5%9B%BA%E5%AE%9A%E5%AD%97%E6%95%B0%E7%A1%AC%E6%88%AA%E6%96%AD%E7%9B%B4%E6%8E%A5%E6%8A%8A%E8%8B%B1%E6%96%87%E8%AF%8D%E8%85%B0%E6%96%A9" class="hash-link" aria-label="坑 5：标题和文件名按固定字数硬截断，直接把英文词腰斩的直接链接" title="坑 5：标题和文件名按固定字数硬截断，直接把英文词腰斩的直接链接" translate="no">​</a></h3>
+<p>刚开始建骨架文件时，我偷懒用 <code>.slice(0, 30)</code> 生成备选标题、用 <code>.slice(0, 32)</code> 截文件名 Slug。结果测试一篇关于 <code>obsidianmd/obsidian-skills</code> 的选题时，标题直接被切成了 <code>55k Star 的 o</code>，文件名也变成了 <code>obsidi.md</code>。</p>
+<p><strong>解法</strong>：改成按微信字节数（中文 2B、ASCII 1B）与词边界智能裁剪——遇到英文字母或路径符号时自动回退到词首，标题 1 保留完整原题，标题 2、3 按冒号分句控制在 60 字节以内；Slug 则按连字符词块逐个累加，不再拦腰截断单词。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="最后">最后<a href="https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio#%E6%9C%80%E5%90%8E" class="hash-link" aria-label="最后的直接链接" title="最后的直接链接" translate="no">​</a></h2>
+<p>从调研 <code>dsh-wechat-studio</code> 到把这套工作台打磨到自己每天顺手在用，整套过程给我最大的感受是：看开源项目，最值钱的往往在于它已经帮你跑通的产品抽象，倒未必非要原样装进自己的机器里。</p>
+<p>照着别人的抽象骨架，结合自己的开发环境、发布渠道和写作习惯重新拼装一遍，反而能省掉大量用不上的冗余模块，把天天要重复的那几个动作做顺手——今天这篇文章本身，就是在这套刚建好的工作台里完成体检和排版预览的。</p>]]></content:encoded>
+            <category>开源</category>
+            <category>AI</category>
+            <category>设计</category>
+        </item>
         <item>
             <title><![CDATA[GitHub 狂飙 32.6k Star！Luckysheet 原班团队开源的 Univer，让前端直接嵌入“飞书级”表格与文档]]></title>
             <link>https://blog.nakoa.cc/blog/univer-canvas-office-sdk</link>
