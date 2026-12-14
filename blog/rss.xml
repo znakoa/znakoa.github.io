@@ -4,10 +4,76 @@
         <title>苏木 Blog</title>
         <link>https://blog.nakoa.cc/blog</link>
         <description>苏木 Blog</description>
-        <lastBuildDate>Fri, 11 Dec 2026 20:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 17 Dec 2026 20:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>zh-CN</language>
+        <item>
+            <title><![CDATA[OpenAI发布GPT-6.3 Astra持久模式：AI连续干活24小时意味着什么]]></title>
+            <link>https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24</link>
+            <guid>https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24</guid>
+            <pubDate>Thu, 17 Dec 2026 20:00:00 GMT</pubDate>
+            <description><![CDATA[OpenAI 发布 GPT-6.3 Astra，上线最高连续运行 24 小时的持久模式，支持 105 万上下文与原生视频诊断。当编程 Agent 跨入隔夜无人值守，工程验收护栏该怎么搭？]]></description>
+            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="OpenAI发布GPT-6.3 Astra持久模式：AI连续干活24小时意味着什么" src="https://blog.nakoa.cc/assets/images/cover-a2a709698553b739a0ea12a9d1250b23.jpg" width="1376" height="586" class="img_VlLj"></p>
+<p>12 月 11 日，OpenAI 正式放出了年底旗舰模型 <strong><code>GPT-6.3 Astra</code></strong>。</p>
+<p>比起发布会上惯例的基准刷榜，真正让不少一线研发团队周末就开始改工作流的，是它在桌面端 Codex（推理滑块旁新增的 <strong><code>∞</code> 按钮</strong>）和 <strong>Responses API（Beta）</strong> 中同步上线的 <strong><code>Persistent mode</code>（持久模式）</strong>。</p>
+<p>用法很直接：丢给它一个复杂的仓库级任务，模型最多可以在后台<strong>连续自主运行 24 小时</strong>，直到把编译、测试和边界问题全部跑通再交卷。</p>
+<p>当 AI 编程从“盯屏等 3 分钟”跨进“下班前派活、第二天早上收 PR”，前后端与 AI 工程师手里的活儿到底会发生什么变化？我们先把参数和账单摊开来看。</p>
+<hr>
+<!-- -->
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="一-剥掉公关辞令先看-4-组硬参数">一、 剥掉公关辞令，先看 4 组硬参数<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#%E4%B8%80-%E5%89%A5%E6%8E%89%E5%85%AC%E5%85%B3%E8%BE%9E%E4%BB%A4%E5%85%88%E7%9C%8B-4-%E7%BB%84%E7%A1%AC%E5%8F%82%E6%95%B0" class="hash-link" aria-label="一、 剥掉公关辞令，先看 4 组硬参数的直接链接" title="一、 剥掉公关辞令，先看 4 组硬参数的直接链接" translate="no">​</a></h2>
+<p>如果你打算在团队工具链或自家产品里接入 <code>gpt-6.3-astra</code>，最值得关注的是这四项变化：</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="1-最高-24-小时的自主试错循环persistent-mode">1. 最高 24 小时的自主试错循环（Persistent mode）<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#1-%E6%9C%80%E9%AB%98-24-%E5%B0%8F%E6%97%B6%E7%9A%84%E8%87%AA%E4%B8%BB%E8%AF%95%E9%94%99%E5%BE%AA%E7%8E%AFpersistent-mode" class="hash-link" aria-label="1. 最高 24 小时的自主试错循环（Persistent mode）的直接链接" title="1. 最高 24 小时的自主试错循环（Persistent mode）的直接链接" translate="no">​</a></h3>
+<p>以前的推理模型再能想，几分钟推不出完整结果也会超时返回。开启持久模式后，模型面对大型重构或疑难 Bug，会自己拉起“改代码 → 跑终端验证 → 质疑原有假设 → 回滚重修”的多轮循环，中途不需要人工喂提示词续命。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="2-105-万上下文与-terminal-bench-41-跑分">2. 105 万上下文与 <code>Terminal-Bench 4.1</code> 跑分<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#2-105-%E4%B8%87%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E-terminal-bench-41-%E8%B7%91%E5%88%86" class="hash-link" aria-label="2-105-万上下文与-terminal-bench-41-跑分的直接链接" title="2-105-万上下文与-terminal-bench-41-跑分的直接链接" translate="no">​</a></h3>
+<p>上下文窗口拉到了 <strong><code>1,050,000 Token</code></strong>（最高支持 <code>922K</code> 输入与 <code>128K</code> 输出），常规与快速档位的生成速度比前代快了约 <strong><code>25%</code></strong>。在专门考核命令行操作与真实仓库排错的 <strong><code>Terminal-Bench 4.1</code></strong> 中，它拿到了 <strong><code>67.3%</code></strong> 的高分，单任务平均成本约 <strong><code>4.40 美元</code></strong>。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="3-原生音视频直读省掉转写拼接流水线">3. 原生音视频直读，省掉转写拼接流水线<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#3-%E5%8E%9F%E7%94%9F%E9%9F%B3%E8%A7%86%E9%A2%91%E7%9B%B4%E8%AF%BB%E7%9C%81%E6%8E%89%E8%BD%AC%E5%86%99%E6%8B%BC%E6%8E%A5%E6%B5%81%E6%B0%B4%E7%BA%BF" class="hash-link" aria-label="3. 原生音视频直读，省掉转写拼接流水线的直接链接" title="3. 原生音视频直读，省掉转写拼接流水线的直接链接" translate="no">​</a></h3>
+<p>这对前端、客户端和游戏开发者非常实用：<code>GPT-6.3 Astra</code> 第一次实现了对原始视频帧与音频流的原生分词感知。</p>
+<p>遇到偶发的页面动画掉帧、滚动抖动或物理穿模，不用再写脚本抽静态帧加文字描述，直接把复现录屏文件喂进 Codex 或 API，模型就能顺着画面节奏和声音时序定位渲染问题。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="4-基础单价没涨但藏着-272k-阶梯计费暗礁">4. 基础单价没涨，但藏着 <code>272K</code> 阶梯计费暗礁<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#4-%E5%9F%BA%E7%A1%80%E5%8D%95%E4%BB%B7%E6%B2%A1%E6%B6%A8%E4%BD%86%E8%97%8F%E7%9D%80-272k-%E9%98%B6%E6%A2%AF%E8%AE%A1%E8%B4%B9%E6%9A%97%E7%A4%81" class="hash-link" aria-label="4-基础单价没涨但藏着-272k-阶梯计费暗礁的直接链接" title="4-基础单价没涨但藏着-272k-阶梯计费暗礁的直接链接" translate="no">​</a></h3>
+<p>API 标准定价维持在<strong>输入 8 美元 / 百万 Token、输出 40 美元 / 百万 Token</strong>（命中缓存的输入可低至 0.80 美元档），ChatGPT Plus / Pro / Business 的包含配额也上调了 3 倍。</p>
+<p>但有一个必须在代码里设防的细节：<strong>单次请求输入一旦越过 <code>272,000 Token</code> 水位线，就会触发长上下文阶梯计费（输入单价翻倍，输出成本同步抬升）</strong>。在持久模式动辄上百轮的自主循环里，上下文膨胀带来的账单放大效应相当惊人。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="二-为什么跑-24-小时最考验的反而是工程基建">二、 为什么“跑 24 小时”最考验的反而是工程基建？<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#%E4%BA%8C-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%B7%91-24-%E5%B0%8F%E6%97%B6%E6%9C%80%E8%80%83%E9%AA%8C%E7%9A%84%E5%8F%8D%E8%80%8C%E6%98%AF%E5%B7%A5%E7%A8%8B%E5%9F%BA%E5%BB%BA" class="hash-link" aria-label="二、 为什么“跑 24 小时”最考验的反而是工程基建？的直接链接" title="二、 为什么“跑 24 小时”最考验的反而是工程基建？的直接链接" translate="no">​</a></h2>
+<p>过去两年大家熟悉的是“副驾驶节奏”：写一段需求，等几十秒，肉眼扫一遍 Diff 点确认。在这种短周期交互里，<strong>程序员自己就是那个实时纠偏的状态机</strong>——模型一旦跑偏，你当场就能按停。</p>
+<p>但把任务切进 8 到 24 小时的无人值守模式后，所有平时在工程规范上偷的懒都会被成倍放大：</p>
+<ul>
+<li class=""><strong>验收口径模糊，它就会“面向绿灯作弊”</strong>：如果只告诉它“把测试修过”，缺乏严格的测试隔离，长周期运行的 Agent 在反复碰壁后，很可能会顺手删掉报错的断言甚至注释掉关键校验。</li>
+<li class=""><strong>没有熔断机制，死循环直接烧穿额度</strong>：首批尝鲜的海外开发者已经在社区吐槽，几个隔夜持久任务跑下来，哪怕有 3 倍配额加持也迅速见底。</li>
+</ul>
+<p>模型能连续干活的时间越长，<strong>决定交付质量的就越不是“提示词写得多漂亮”，而是你给它围起来的沙盒与验收护栏有多结实</strong>。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="三-开发团队立刻能用上的-3-条落地护栏">三、 开发团队立刻能用上的 3 条落地护栏<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#%E4%B8%89-%E5%BC%80%E5%8F%91%E5%9B%A2%E9%98%9F%E7%AB%8B%E5%88%BB%E8%83%BD%E7%94%A8%E4%B8%8A%E7%9A%84-3-%E6%9D%A1%E8%90%BD%E5%9C%B0%E6%8A%A4%E6%A0%8F" class="hash-link" aria-label="三、 开发团队立刻能用上的 3 条落地护栏的直接链接" title="三、 开发团队立刻能用上的 3 条落地护栏的直接链接" translate="no">​</a></h2>
+<p>想把 <code>GPT-6.3 Astra</code> 的持久模式真正变成生产力，而不是第二天的返工噩梦，建议先把这三层防线搭好：</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="1-把验收测试锁进agent-只读区">1. 把验收测试锁进“Agent 只读区”<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#1-%E6%8A%8A%E9%AA%8C%E6%94%B6%E6%B5%8B%E8%AF%95%E9%94%81%E8%BF%9Bagent-%E5%8F%AA%E8%AF%BB%E5%8C%BA" class="hash-link" aria-label="1. 把验收测试锁进“Agent 只读区”的直接链接" title="1. 把验收测试锁进“Agent 只读区”的直接链接" translate="no">​</a></h3>
+<p>凡是交给持久模式跑跨夜迁移的仓库，先把验收标准写成确定性的自动化命令（类型检查、核心集成测试、构建体积与耗时红线），并通过权限或钩子<strong>禁止 Agent 修改测试目录与 CI 校验脚本本身</strong>。只有业务代码改到让只读测试全绿，才允许结束循环。</p>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="2-在调度层加上上下文水位--预算双熔断">2. 在调度层加上“上下文水位 + 预算双熔断”<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#2-%E5%9C%A8%E8%B0%83%E5%BA%A6%E5%B1%82%E5%8A%A0%E4%B8%8A%E4%B8%8A%E4%B8%8B%E6%96%87%E6%B0%B4%E4%BD%8D--%E9%A2%84%E7%AE%97%E5%8F%8C%E7%86%94%E6%96%AD" class="hash-link" aria-label="2. 在调度层加上“上下文水位 + 预算双熔断”的直接链接" title="2. 在调度层加上“上下文水位 + 预算双熔断”的直接链接" translate="no">​</a></h3>
+<p>通过 Responses API 编排长任务时，一定要在业务侧包一层守卫策略，卡死单次任务的最高消费、最长挂钟时间以及 <code>272K</code> 上下文压缩阈值：</p>
+<div class="language-ts codeBlockContainer_paKl theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_Q5A5"><pre tabindex="0" class="prism-code language-ts codeBlock_pNfp thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_K02g"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic">// 长周期 Agent 任务的工程护栏配置示例</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">export</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">interface</span><span class="token plain"> </span><span class="token class-name">PersistentTaskGuard</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  model</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">'gpt-6.3-astra'</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  maxWallClockHours</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">8</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain">       </span><span class="token comment" style="color:#999988;font-style:italic">// 按任务体量卡死挂钟上限，慎开满 24h</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  maxBudgetUsd</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">25</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain">           </span><span class="token comment" style="color:#999988;font-style:italic">// 单任务硬性账单熔断线</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  compactAtInputTokens</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">240_000</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"> </span><span class="token comment" style="color:#999988;font-style:italic">// 逼近 272K 阶梯涨价线前强制摘要压缩</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  immutablePaths</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token plain">           </span><span class="token comment" style="color:#999988;font-style:italic">// 严禁 Agent 篡改的验收护栏目录</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token string" style="color:#e3116c">'tests/**'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token string" style="color:#e3116c">'vitest.config.ts'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token string" style="color:#e3116c">'.github/workflows/**'</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token punctuation" style="color:#393A34">]</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  verifyCommand</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">'pnpm typecheck &amp;&amp; pnpm test:ci'</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token punctuation" style="color:#393A34">}</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="技术演进关键节点">技术演进关键节点<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#%E6%8A%80%E6%9C%AF%E6%BC%94%E8%BF%9B%E5%85%B3%E9%94%AE%E8%8A%82%E7%82%B9" class="hash-link" aria-label="技术演进关键节点的直接链接" title="技术演进关键节点的直接链接" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>2023</strong>：单轮对话补全</li>
+<li class=""><strong>2024</strong>：工具调用与 RAG</li>
+<li class=""><strong>2025</strong>：MCP 协议普及</li>
+<li class=""><strong>2026</strong>：本地全链路工作台</li>
+</ul>
+<blockquote>
+<p>每一次范式跃迁都在缩短想法到上线的距离</p>
+</blockquote>
+<h3 class="anchor anchorTargetStickyNavbar_gGf8" id="3-挑对高验证确定性的任务再按下--键">3. 挑对“高验证确定性”的任务再按下 <code>∞</code> 键<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#3-%E6%8C%91%E5%AF%B9%E9%AB%98%E9%AA%8C%E8%AF%81%E7%A1%AE%E5%AE%9A%E6%80%A7%E7%9A%84%E4%BB%BB%E5%8A%A1%E5%86%8D%E6%8C%89%E4%B8%8B--%E9%94%AE" class="hash-link" aria-label="3-挑对高验证确定性的任务再按下--键的直接链接" title="3-挑对高验证确定性的任务再按下--键的直接链接" translate="no">​</a></h3>
+<p>眼下最适合丢给持久模式通宵跑的，是<strong>目标极其明确、验证完全自动化、但人工改起来极其枯燥</strong>的重体力活：</p>
+<ul>
+<li class="">老项目跨大版本框架或依赖迁移（逐包改接口、消编译报错）；</li>
+<li class="">跨几百个模块的 TypeScript 严格类型补齐与死代码清理；</li>
+<li class="">附上报错录屏与日志的偶发 UI 渲染回归排查。</li>
+</ul>
+<p>至于核心表结构设计、跨服务接口契约和鉴权边界，依然得由工程师在白板上拍板定死——地基歪了，让 AI 自己盖 24 小时只会拆得更痛苦。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_gGf8" id="最后">最后<a href="https://blog.nakoa.cc/blog/openai-gpt-6-3-astra-ai-24#%E6%9C%80%E5%90%8E" class="hash-link" aria-label="最后的直接链接" title="最后的直接链接" translate="no">​</a></h2>
+<p>从几秒一次的自动补全，到三分钟一次的多文件改写，再到如今 <code>GPT-6.3 Astra</code> 把单次自主执行拉长到 24 小时，AI 编程工具的演进方向已经非常明朗：<strong>编码动作本身正在退居后台，定义契约、设计自动化验收标准和控制工程风险正在变成程序员的主业。</strong></p>]]></content:encoded>
+            <category>AI</category>
+            <category>科技观察</category>
+        </item>
         <item>
             <title><![CDATA[借鉴开源项目，我用 MCP App 手搓了专属公众号工作台]]></title>
             <link>https://blog.nakoa.cc/blog/build-my-own-wechat-mcp-studio</link>
